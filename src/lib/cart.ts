@@ -25,7 +25,7 @@ export type OrderRecord = {
   discount: number;
   total: number;
   payment: "qr" | "cod";
-  checkoutMode?: "cart" | "buy_now";
+  checkoutMode?: "cart" | "buy_now" | "chat_direct";
   paymentStatus?: PaymentStatus;
   status: OrderStatus;
   couponCode?: string;
@@ -33,6 +33,9 @@ export type OrderRecord = {
   trackingCode?: string;
   paymentProvider?: string;
   paidAt?: string;
+  paymentExpiresAt?: string;
+  stockRestocked?: boolean;
+  returnReceivedAt?: string;
   note?: string;
   customer: {
     name: string;

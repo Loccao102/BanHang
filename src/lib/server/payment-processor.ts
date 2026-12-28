@@ -1,4 +1,5 @@
-import type { Prisma, PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
+import { expireOverdueQrOrders, isQrOrderExpired } from "@/lib/server/order-expiration";
 
 export type IncomingPaymentData = {
   provider: "sepay" | "payos";
@@ -44,6 +45,10 @@ export async function recordAndMatchIncomingPayment(
     rawPayload
   } = payment;
 
+  if (orderCode) {
+    await expireOverdueQrOrders(db, { orderId: orderCode });
+  }
+
   return await db.$transaction(
     async (tx) => {
       // 1. Kiểm tra giao dịch đã từng xử lý hay chưa
@@ -79,9 +84,11 @@ export async function recordAndMatchIncomingPayment(
             ? "ALREADY_PAID"
             : order.status === "cancelled"
               ? "ORDER_CANCELLED"
-              : order.total !== amount
-                ? "AMOUNT_MISMATCH"
-                : null;
+              : isQrOrderExpired(order)
+                ? "ORDER_EXPIRED"
+                : order.total !== amount
+                  ? "AMOUNT_MISMATCH"
+                  : null;
 
       const matched = failureReason === null;
 

@@ -1,0 +1,153 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    font-family: "Segoe UI", "Arial", sans-serif;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; }
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1750" height="1100" viewBox="0 0 1750 1100">
+  <rect x="0" y="0" width="1750" height="1100" fill="#ffffff"/>
+  <text x="875" y="46" text-anchor="middle" font-size="28" font-weight="700" fill="#0f172a">Hình 2.26: Quan hệ dữ liệu trợ lý AI, thử đồ ảo và cá nhân hóa</text>
+  <text x="875" y="76" text-anchor="middle" font-size="17" fill="#475569">Liên kết từ User &amp; Product tới các bảng hội thoại, phiên thử đồ, đánh giá stylist và vector ngữ nghĩa (pgvector)</text>
+
+  <!-- Relations -->
+  <g stroke="#475569" stroke-width="2.2" fill="none">
+    <!-- User -> ChatConversation, TryOnSession, UserStyleProfile, UserBehaviorEvent, ProductAffinity, AIRecommendation -->
+    <path d="M 380 185 H 455"/>
+    <path d="M 380 220 H 420 V 505 H 455"/>
+    <path d="M 420 505 V 805 H 455"/>
+    <path d="M 205 290 V 455"/>
+    <path d="M 205 645 V 740"/>
+    <!-- ChatConversation -> ChatMessage, AIRecommendation -->
+    <path d="M 835 190 H 910"/>
+    <path d="M 835 235 H 872 V 490 H 910"/>
+    <!-- TryOnSession -> OutfitAssessment (1-0..1) -->
+    <path d="M 835 535 H 910"/>
+    <!-- Product -> ProductSemanticEmbedding (1-0..1), ProductAffinity, UserBehaviorEvent -->
+    <path d="M 1530 280 V 380"/>
+    <path d="M 1350 200 H 1315 V 820 H 1290"/>
+    <path d="M 1350 230 H 1330 V 910 H 835"/>
+  </g>
+
+  <g font-size="14" font-weight="700" fill="#1e293b">
+    <text x="850" y="182">1..n</text>
+    <text x="848" y="527">1 : 0..1</text>
+    <text x="1542" y="338">1 : 0..1</text>
+    <text x="216" y="375">1 : 0..1</text>
+  </g>
+
+  <!-- COL 1 -->
+  
+  <g>
+    <rect x="30" y="110" width="350" height="147" rx="10" fill="#ffffff" stroke="#be185d" stroke-width="2.2"/>
+    <path d="M 30 120 Q 30 110 40 110 H 370 Q 380 110 380 120 V 162 H 30 Z" fill="#fce7f3" stroke="#be185d" stroke-width="2.2"/>
+    <text x="205" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">User (Tham chiếu)</text>
+    <text x="205" y="153" text-anchor="middle" font-size="13" fill="#334155">Thực thể trung tâm từ Hình 2.25</text>
+    <text x="44" y="184" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="368" y="184" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="44" y="211" font-size="14.5" font-weight="500" fill="#0f172a">email: String</text><text x="368" y="211" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="44" y="238" font-size="14.5" font-weight="500" fill="#0f172a">role: UserRole</text>
+  </g>
+
+  
+  <g>
+    <rect x="30" y="455" width="350" height="228" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2"/>
+    <path d="M 30 465 Q 30 455 40 455 H 370 Q 380 455 380 465 V 507 H 30 Z" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.2"/>
+    <text x="205" y="479" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">UserStyleProfile</text>
+    <text x="205" y="498" text-anchor="middle" font-size="13" fill="#334155">Hồ sơ gu thẩm mỹ học được</text>
+    <text x="44" y="529" font-size="14.5" font-weight="700" fill="#0f172a">userId: String → User.id</text><text x="368" y="529" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="44" y="556" font-size="14.5" font-weight="500" fill="#0f172a">preferredCategories / Colors: Json</text><text x="44" y="583" font-size="14.5" font-weight="500" fill="#0f172a">preferredStyles / Occasions: Json</text><text x="44" y="610" font-size="14.5" font-weight="500" fill="#0f172a">priceMin / priceMax: Int</text><text x="44" y="637" font-size="14.5" font-weight="500" fill="#0f172a">sizeProfile: Json; confidence: Float</text><text x="44" y="664" font-size="14.5" font-weight="500" fill="#0f172a">eventCount: Int; lastLearnedAt?</text>
+  </g>
+
+  
+  <g>
+    <rect x="30" y="740" width="350" height="228" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2"/>
+    <path d="M 30 750 Q 30 740 40 740 H 370 Q 380 740 380 750 V 792 H 30 Z" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.2"/>
+    <text x="205" y="764" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">UserBehaviorEvent</text>
+    <text x="205" y="783" text-anchor="middle" font-size="13" fill="#334155">Nhật ký hành vi mua sắm</text>
+    <text x="44" y="814" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="368" y="814" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="44" y="841" font-size="14.5" font-weight="500" fill="#0f172a">userId: String? → User.id</text><text x="368" y="841" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="44" y="868" font-size="14.5" font-weight="500" fill="#0f172a">productId: String? → Product.id</text><text x="368" y="868" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="44" y="895" font-size="14.5" font-weight="500" fill="#0f172a">type: BehaviorEventType; weight: Float</text><text x="44" y="922" font-size="14.5" font-weight="500" fill="#0f172a">source: String; metadata: Json</text><text x="44" y="949" font-size="14.5" font-weight="500" fill="#0f172a">createdAt: DateTime</text>
+  </g>
+
+  <!-- COL 2 -->
+  
+  <g>
+    <rect x="455" y="110" width="380" height="174" rx="10" fill="#ffffff" stroke="#3730a3" stroke-width="2.2"/>
+    <path d="M 455 120 Q 455 110 465 110 H 825 Q 835 110 835 120 V 162 H 455 Z" fill="#e0e7ff" stroke="#3730a3" stroke-width="2.2"/>
+    <text x="645" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">ChatConversation</text>
+    <text x="645" y="153" text-anchor="middle" font-size="13" fill="#334155">Cuộc hội thoại trợ lý AI</text>
+    <text x="469" y="184" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="823" y="184" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="469" y="211" font-size="14.5" font-weight="500" fill="#0f172a">userId: String → User.id</text><text x="823" y="211" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="469" y="238" font-size="14.5" font-weight="500" fill="#0f172a">title: String</text><text x="469" y="265" font-size="14.5" font-weight="500" fill="#0f172a">createdAt / updatedAt: DateTime</text>
+  </g>
+
+  
+  <g>
+    <rect x="455" y="385" width="380" height="255" rx="10" fill="#ffffff" stroke="#3730a3" stroke-width="2.2"/>
+    <path d="M 455 395 Q 455 385 465 385 H 825 Q 835 385 835 395 V 437 H 455 Z" fill="#e0e7ff" stroke="#3730a3" stroke-width="2.2"/>
+    <text x="645" y="409" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">TryOnSession</text>
+    <text x="645" y="428" text-anchor="middle" font-size="13" fill="#334155">Phiên thử đồ ảo AI</text>
+    <text x="469" y="459" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="823" y="459" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="469" y="486" font-size="14.5" font-weight="500" fill="#0f172a">userId: String? → User.id (Bắt buộc API)</text><text x="823" y="486" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="469" y="513" font-size="14.5" font-weight="500" fill="#0f172a">personImageHash: String? (Xóa được)</text><text x="469" y="540" font-size="14.5" font-weight="500" fill="#0f172a">productIds / categorySequence: Json</text><text x="469" y="567" font-size="14.5" font-weight="500" fill="#0f172a">status: TryOnStatus</text><text x="469" y="594" font-size="14.5" font-weight="500" fill="#0f172a">resultUrl: String? (Tự xóa sau 30 ngày)</text><text x="469" y="621" font-size="14.5" font-weight="500" fill="#0f172a">rating: Int?; accepted: Boolean?</text>
+  </g>
+
+  
+  <g>
+    <rect x="455" y="720" width="380" height="201" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2"/>
+    <path d="M 455 730 Q 455 720 465 720 H 825 Q 835 720 835 730 V 772 H 455 Z" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.2"/>
+    <text x="645" y="744" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">ProductAffinity</text>
+    <text x="645" y="763" text-anchor="middle" font-size="13" fill="#334155">Điểm tương hợp người dùng – SP</text>
+    <text x="469" y="794" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="823" y="794" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="469" y="821" font-size="14.5" font-weight="500" fill="#0f172a">userId: String → User.id</text><text x="823" y="821" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="469" y="848" font-size="14.5" font-weight="500" fill="#0f172a">productId: String → Product.id</text><text x="823" y="848" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="469" y="875" font-size="14.5" font-weight="500" fill="#0f172a">score: Float; signals: Json</text><text x="469" y="902" font-size="14.5" font-weight="500" fill="#0f172a">UQ(userId, productId)</text><text x="823" y="902" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text>
+  </g>
+
+  <!-- COL 3 -->
+  
+  <g>
+    <rect x="910" y="110" width="380" height="228" rx="10" fill="#ffffff" stroke="#3730a3" stroke-width="2.2"/>
+    <path d="M 910 120 Q 910 110 920 110 H 1280 Q 1290 110 1290 120 V 162 H 910 Z" fill="#e0e7ff" stroke="#3730a3" stroke-width="2.2"/>
+    <text x="1100" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">ChatMessage</text>
+    <text x="1100" y="153" text-anchor="middle" font-size="13" fill="#334155">Tin nhắn trong hội thoại</text>
+    <text x="924" y="184" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="1278" y="184" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="924" y="211" font-size="14.5" font-weight="500" fill="#0f172a">conversationId → Conversation.id</text><text x="1278" y="211" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="924" y="238" font-size="14.5" font-weight="500" fill="#0f172a">role: String (user | assistant)</text><text x="924" y="265" font-size="14.5" font-weight="500" fill="#0f172a">content: String</text><text x="924" y="292" font-size="14.5" font-weight="500" fill="#0f172a">productIds: Json; actions: Json</text><text x="924" y="319" font-size="14.5" font-weight="500" fill="#0f172a">createdAt: DateTime</text>
+  </g>
+
+  
+  <g>
+    <rect x="910" y="385" width="380" height="255" rx="10" fill="#ffffff" stroke="#3730a3" stroke-width="2.2"/>
+    <path d="M 910 395 Q 910 385 920 385 H 1280 Q 1290 385 1290 395 V 437 H 910 Z" fill="#e0e7ff" stroke="#3730a3" stroke-width="2.2"/>
+    <text x="1100" y="409" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">OutfitAssessment</text>
+    <text x="1100" y="428" text-anchor="middle" font-size="13" fill="#334155">Đánh giá bộ phối AI Stylist</text>
+    <text x="924" y="459" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="1278" y="459" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="924" y="486" font-size="14.5" font-weight="500" fill="#0f172a">tryOnSessionId → TryOnSession.id</text><text x="1278" y="486" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="924" y="513" font-size="14.5" font-weight="500" fill="#0f172a">userId: String? → User.id</text><text x="1278" y="513" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="924" y="540" font-size="14.5" font-weight="500" fill="#0f172a">overallScore, colorScore, styleScore: Int</text><text x="924" y="567" font-size="14.5" font-weight="500" fill="#0f172a">verdict / summary: String</text><text x="924" y="594" font-size="14.5" font-weight="500" fill="#0f172a">positives / cautions / suggestions: Json</text><text x="924" y="621" font-size="14.5" font-weight="500" fill="#0f172a">feedback: String?; feedbackAt?</text>
+  </g>
+
+  
+  <g>
+    <rect x="910" y="720" width="380" height="228" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2"/>
+    <path d="M 910 730 Q 910 720 920 720 H 1280 Q 1290 720 1290 730 V 772 H 910 Z" fill="#ede9fe" stroke="#6d28d9" stroke-width="2.2"/>
+    <text x="1100" y="744" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">AIRecommendation</text>
+    <text x="1100" y="763" text-anchor="middle" font-size="13" fill="#334155">Gợi ý AI & phản hồi</text>
+    <text x="924" y="794" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="1278" y="794" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="924" y="821" font-size="14.5" font-weight="500" fill="#0f172a">userId? → User.id; conversationId?</text><text x="1278" y="821" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="924" y="848" font-size="14.5" font-weight="500" fill="#0f172a">requestText: String; productIds: Json</text><text x="924" y="875" font-size="14.5" font-weight="500" fill="#0f172a">scores / context: Json; model: String</text><text x="924" y="902" font-size="14.5" font-weight="500" fill="#0f172a">feedback: RecommendationFeedback</text><text x="924" y="929" font-size="14.5" font-weight="500" fill="#0f172a">acceptedProductIds: Json; feedbackAt?</text>
+  </g>
+
+  <!-- COL 4 -->
+  
+  <g>
+    <rect x="1350" y="110" width="370" height="147" rx="10" fill="#ffffff" stroke="#7e22ce" stroke-width="2.2"/>
+    <path d="M 1350 120 Q 1350 110 1360 110 H 1710 Q 1720 110 1720 120 V 162 H 1350 Z" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.2"/>
+    <text x="1535" y="134" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Product (Tham chiếu)</text>
+    <text x="1535" y="153" text-anchor="middle" font-size="13" fill="#334155">Thực thể từ Hình 2.25</text>
+    <text x="1364" y="184" font-size="14.5" font-weight="700" fill="#0f172a">id: String</text><text x="1708" y="184" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="1364" y="211" font-size="14.5" font-weight="500" fill="#0f172a">sku: String</text><text x="1708" y="211" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="1364" y="238" font-size="14.5" font-weight="500" fill="#0f172a">aiSearchText: String</text>
+  </g>
+
+  
+  <g>
+    <rect x="1350" y="380" width="370" height="228" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2.2"/>
+    <path d="M 1350 390 Q 1350 380 1360 380 H 1710 Q 1720 380 1720 390 V 432 H 1350 Z" fill="#fef3c7" stroke="#b45309" stroke-width="2.2"/>
+    <text x="1535" y="404" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">ProductSemanticEmbedding</text>
+    <text x="1535" y="423" text-anchor="middle" font-size="13" fill="#334155">Vector tìm kiếm ngữ nghĩa (pgvector)</text>
+    <text x="1364" y="454" font-size="14.5" font-weight="700" fill="#0f172a">productId: String → Product.id</text><text x="1708" y="454" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="1364" y="481" font-size="14.5" font-weight="500" fill="#0f172a">model: String (gemini-embedding)</text><text x="1364" y="508" font-size="14.5" font-weight="500" fill="#0f172a">dimensions: Int (768)</text><text x="1364" y="535" font-size="14.5" font-weight="500" fill="#0f172a">semanticText: String</text><text x="1364" y="562" font-size="14.5" font-weight="700" fill="#0f172a">embedding: vector(768)</text><text x="1364" y="589" font-size="14.5" font-weight="500" fill="#0f172a">updatedAt: DateTime</text>
+  </g>
+
+  <rect x="30" y="1015" width="1690" height="56" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="875" y="1049" text-anchor="middle" font-size="15.5" font-weight="600" fill="#1e293b">
+    Quyền riêng tư Try-On: Ảnh gốc chỉ lưu tạm trên trình duyệt; TryOnSession.resultUrl &amp; personImageHash tự động xóa sau 30 ngày hoặc xóa ngay qua DELETE /api/tryon/privacy
+  </text>
+</svg>
+</body></html>

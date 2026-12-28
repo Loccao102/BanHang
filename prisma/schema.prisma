@@ -337,6 +337,9 @@ model Order {
   trackingCode    String?
   paidAt          DateTime?
   paymentProvider String?
+  paymentExpiresAt DateTime?
+  stockRestocked   Boolean       @default(false)
+  returnReceivedAt DateTime?
   user            User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   coupon          Coupon?       @relation(fields: [couponCode], references: [code], onDelete: SetNull)
   items           OrderItem[]
@@ -346,6 +349,7 @@ model Order {
   @@index([createdAt])
   @@index([status])
   @@index([paymentStatus])
+  @@index([payment, paymentStatus, status, paymentExpiresAt])
 }
 
 model PaymentTransaction {

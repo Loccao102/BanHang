@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { BrainCircuit, Camera, Check, ChevronDown, ChevronUp, Heart, LoaderCircle, Ruler, ShoppingBag, Sparkles, ThumbsDown, ThumbsUp, Trash2, Upload, WandSparkles } from "lucide-react";
+import { BrainCircuit, Camera, Check, ChevronDown, ChevronUp, Heart, LoaderCircle, Ruler, ShieldCheck, ShoppingBag, Sparkles, ThumbsDown, ThumbsUp, Trash2, Upload, WandSparkles } from "lucide-react";
 import { ChangeEvent, useEffect, useMemo, useState } from "react";
 import { formatPrice, type Product } from "@/lib/products";
 import type { StylistAssessment } from "@/lib/stylist-assessment";
@@ -118,6 +118,8 @@ export function TryOnClient() {
   const [assessmentError, setAssessmentError] = useState("");
   const [feedbackReaction, setFeedbackReaction] = useState<FeedbackReaction | null>(null);
   const [feedbackSaving, setFeedbackSaving] = useState(false);
+  const [aiConsent, setAiConsent] = useState(false);
+  const [clearingServerData, setClearingServerData] = useState(false);
   const [showFitAdvisor, setShowFitAdvisor] = useState(false);
   const [measurements, setMeasurements] = useState<BodyMeasurements>({
     height: 160,
@@ -231,7 +233,23 @@ export function TryOnClient() {
     if (typeof window !== "undefined") {
       window.localStorage.removeItem(SAVED_MODEL_KEY);
     }
-    setMessage("Đã xóa ảnh người mẫu. Vui lòng tải ảnh mới.");
+    setMessage("Đã xóa ảnh người mẫu khỏi trình duyệt. Vui lòng tải ảnh mới.");
+  }
+
+  async function purgeServerTryOnImages() {
+    if (!user || clearingServerData) return;
+    setClearingServerData(true);
+    try {
+      const response = await fetch("/api/tryon/privacy", { method: "DELETE" });
+      const data = await response.json() as { clearedSessions?: number; error?: string };
+      if (!response.ok) throw new Error(data.error ?? "Không thể xóa dữ liệu ảnh thử đồ.");
+      removeSavedModel();
+      setMessage(`Đã xóa ảnh gốc trên trình duyệt và gỡ ảnh kết quả của ${data.clearedSessions ?? 0} phiên thử đồ trên máy chủ.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Không thể xóa dữ liệu ảnh thử đồ.");
+    } finally {
+      setClearingServerData(false);
+    }
   }
 
   async function assessResult(output: string, sessionId: string | null, productIds: string[]) {
@@ -280,6 +298,15 @@ export function TryOnClient() {
   }
 
   async function runTryOn() {
+    if (!user) {
+      setMessage("Vui lòng đăng nhập để sử dụng tính năng thử đồ AI.");
+      router.push("/login?next=/try-on");
+      return;
+    }
+    if (!aiConsent) {
+      setMessage("Vui lòng tích chọn đồng ý gửi ảnh cá nhân đến dịch vụ AI trước khi bắt đầu thử đồ.");
+      return;
+    }
     if (!personImage || !outfitReady) {
       setMessage("Hãy chọn áo + quần hoặc áo + chân váy (áo khoác tùy chọn), hoặc chọn một đầm liền trước khi thử.");
       return;
@@ -296,7 +323,8 @@ export function TryOnClient() {
         body: JSON.stringify({
           modelImage: personImage,
           productIds: selectedIds,
-          engine
+          engine,
+          consentAccepted: true
         })
       });
       const data = await response.json();
@@ -359,13 +387,54 @@ export function TryOnClient() {
               <input hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={onFile} />
               {!personImage ? null : <span>Bấm để đổi ảnh</span>}
             </label>
-            {personImage ? (
-              <div className="fittingUploadActions">
-                <button type="button" className="fittingDeletePhotoBtn" onClick={removeSavedModel} title="Xóa ảnh đã lưu">
-                  <Trash2 size={13} /> Xóa ảnh mẫu
-                </button>
+            {(personImage || user) ? (
+              <div className="fittingUploadActions" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
+                {personImage ? (
+                  <button type="button" className="fittingDeletePhotoBtn" onClick={removeSavedModel} title="Xóa ảnh đã lưu trên trình duyệt">
+                    <Trash2 size={13} /> Xóa ảnh mẫu
+                  </button>
+                ) : null}
+                {user ? (
+                  <button
+                    type="button"
+                    className="fittingDeletePhotoBtn"
+                    onClick={() => void purgeServerTryOnImages()}
+                    disabled={clearingServerData}
+                    title="Xóa toàn bộ ảnh kết quả thử đồ gắn với tài khoản trên máy chủ"
+                  >
+                    <Trash2 size={13} /> {clearingServerData ? "Đang xóa..." : "Xóa dữ liệu ảnh AI"}
+                  </button>
+                ) : null}
               </div>
             ) : null}
+            <div
+              style={{
+                marginTop: 10,
+                padding: "10px 12px",
+                borderRadius: 10,
+                background: "#f8fafc",
+                border: "1px solid #e2e8f0",
+                fontSize: 12,
+                lineHeight: 1.5,
+                color: "#334155"
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 600, marginBottom: 4, color: "#0f172a" }}>
+                <ShieldCheck size={14} /> Quy định lưu trữ & bảo mật ảnh cá nhân
+              </div>
+              <p style={{ margin: "0 0 6px" }}>
+                Ảnh gốc chỉ lưu tạm trên trình duyệt của bạn (không lưu vĩnh viễn trên máy chủ và không ghi vào log). Khi bấm thử đồ, ảnh sẽ được gửi qua kết nối mã hóa sang dịch vụ AI bên thứ ba (IDM-VTON / FASHN / Google Gemini) để tổng hợp trang phục. Ảnh kết quả tự động xóa sau 30 ngày hoặc xóa ngay khi bạn bấm “Xóa dữ liệu ảnh AI”.
+              </p>
+              <label style={{ display: "flex", alignItems: "flex-start", gap: 8, cursor: "pointer", fontWeight: 500, color: "#0f172a" }}>
+                <input
+                  type="checkbox"
+                  checked={aiConsent}
+                  onChange={(e) => setAiConsent(e.target.checked)}
+                  style={{ marginTop: 3 }}
+                />
+                <span>Tôi đồng ý gửi ảnh cá nhân này sang dịch vụ AI để thực hiện thử đồ ảo.</span>
+              </label>
+            </div>
           </div>
 
           <div className="fittingStep fittingFitAdvisorStep">
@@ -566,9 +635,14 @@ export function TryOnClient() {
             </p>
           </div>
 
-          <button className="btn block fittingRun" disabled={!personImage || !outfitReady || loading} onClick={runTryOn}>
+          <button
+            className="btn block fittingRun"
+            disabled={!user || !personImage || !outfitReady || !aiConsent || loading}
+            onClick={runTryOn}
+            title={!user ? "Vui lòng đăng nhập để thử đồ" : !aiConsent ? "Vui lòng tích đồng ý gửi ảnh sang dịch vụ AI" : undefined}
+          >
             {loading ? <LoaderCircle className="spin" size={17} /> : <WandSparkles size={17} />}
-            {loading ? "Đang tạo fitting..." : `Thử ${outfitLabel(selectedProducts)} bằng AI`}
+            {loading ? "Đang tạo fitting..." : !user ? "Đăng nhập để thử đồ AI" : `Thử ${outfitLabel(selectedProducts)} bằng AI`}
           </button>
           {!selectedProducts.length ? <p className="fittingCompositionHint">Vui lòng chọn ít nhất 1 món đồ từ danh sách trên để thử.</p> : null}
           <p className="fittingStatus">{message}</p>

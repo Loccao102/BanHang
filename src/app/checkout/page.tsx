@@ -97,6 +97,8 @@ function CheckoutContent() {
   const [simulating, setSimulating] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [paymentGateway, setPaymentGateway] = useState<string>("sepay");
+  const [qrExpired, setQrExpired] = useState(false);
+  const [qrRemainingSec, setQrRemainingSec] = useState<number | null>(null);
 
   useEffect(() => {
     fetch("/api/payments/config")
@@ -228,7 +230,7 @@ function CheckoutContent() {
     try {
       const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}/payment`, { cache: "no-store" });
       if (res.ok) {
-        const data = await res.json() as { paymentStatus: string; status: string };
+        const data = await res.json() as { paymentStatus: string; status: string; expired?: boolean };
         if (data.paymentStatus === "paid") {
           const updated: OrderRecord = {
             ...(pendingQrOrder ?? ({} as OrderRecord)),
@@ -239,6 +241,10 @@ function CheckoutContent() {
           setPendingQrOrder(null);
           setCompletedOrder(updated);
           return true;
+        }
+        if (data.expired || data.status === "cancelled" || data.paymentStatus === "failed") {
+          setQrExpired(true);
+          return false;
         }
       }
     } catch (err) {
@@ -277,15 +283,30 @@ function CheckoutContent() {
     }
   }
 
-  // Polling loop when waiting for VietQR
+  // Countdown and polling loop when waiting for VietQR
   useEffect(() => {
-    if (!pendingQrOrder) return;
+    if (!pendingQrOrder || qrExpired) return;
+    const expiryMs = pendingQrOrder.paymentExpiresAt
+      ? new Date(pendingQrOrder.paymentExpiresAt).getTime()
+      : new Date(pendingQrOrder.createdAt).getTime() + 15 * 60 * 1000;
+    const tick = () => {
+      const left = Math.max(0, Math.floor((expiryMs - Date.now()) / 1000));
+      setQrRemainingSec(left);
+      if (left <= 0) {
+        void checkQrStatus(pendingQrOrder.id, false);
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
     const interval = setInterval(() => {
       void checkQrStatus(pendingQrOrder.id, false);
     }, 2500);
 
-    return () => clearInterval(interval);
-  }, [pendingQrOrder?.id]);
+    return () => {
+      clearInterval(timer);
+      clearInterval(interval);
+    };
+  }, [pendingQrOrder?.id, qrExpired]);
 
   // Submit order form
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -318,6 +339,7 @@ function CheckoutContent() {
       const order = await placeOrder(draft);
       if (payment === "qr") {
         // DO NOT complete immediately for QR. Transition to VietQR waiting room!
+        setQrExpired(false);
         setPendingQrOrder(order);
       } else {
         // COD confirms immediately
@@ -432,7 +454,15 @@ function CheckoutContent() {
 
           <div className="qrPulseBadge">
             <div className="qrPulseDot" />
-            <span>Đang lắng nghe giao dịch chuyển khoản VietQR qua {paymentGateway === "payos" ? "PayOS" : "SePay"}...</span>
+            <span>
+              {qrExpired
+                ? "Đơn hàng QR đã hết hạn thanh toán và tự động hủy để hoàn lại tồn kho."
+                : `Đang lắng nghe giao dịch VietQR qua ${paymentGateway === "payos" ? "PayOS" : "SePay"}${
+                    qrRemainingSec !== null
+                      ? ` · Còn ${String(Math.floor(qrRemainingSec / 60)).padStart(2, "0")}:${String(qrRemainingSec % 60).padStart(2, "0")} trước khi tự hủy & hoàn tồn`
+                      : "..."
+                  }`}
+            </span>
           </div>
 
           <div className="qrImageFrame">

@@ -1,0 +1,388 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    font-family: "Segoe UI", "Arial", sans-serif;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; }
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2050" viewBox="0 0 1600 2050">
+  <defs>
+    <marker id="arrowOpen" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 10 6 L 1 11" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+    </marker>
+    <marker id="generalize" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="12" markerHeight="12" orient="auto">
+      <path d="M 1 1 L 12 7 L 1 13 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+    </marker>
+    <style>
+      .title { font-size: 28px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .sysTitle { font-size: 22px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .grpTitle { font-size: 18px; font-weight: 700; fill: #1e293b; text-anchor: middle; }
+      .ucText { font-size: 14.5px; font-weight: 500; fill: #0f172a; text-anchor: middle; }
+      .ucBold { font-size: 14.5px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .actorName { font-size: 16px; font-weight: 700; fill: #0f172a; text-anchor: middle; }
+      .actorSub { font-size: 13.5px; font-style: italic; fill: #475569; text-anchor: middle; }
+      .stereo { font-size: 13px; font-weight: 600; fill: #1e3a8a; text-anchor: middle; }
+      .assoc { stroke: #334155; stroke-width: 1.6; fill: none; }
+      .assocBlue { stroke: #1d4ed8; stroke-width: 1.7; fill: none; }
+      .assocGreen { stroke: #047857; stroke-width: 1.8; fill: none; }
+      .assocPurple { stroke: #6d28d9; stroke-width: 1.7; fill: none; }
+      .assocOrange { stroke: #c2410c; stroke-width: 1.8; fill: none; }
+      .dash { stroke: #1e3a8a; stroke-width: 1.7; stroke-dasharray: 7 5; fill: none; marker-end: url(#arrowOpen); }
+      .uc { fill: #ffffff; stroke: #1e293b; stroke-width: 1.8; }
+      .grp { fill: #f8fafc; stroke: #64748b; stroke-width: 1.5; rx: 14; }
+    </style>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1600" height="2050" fill="#ffffff"/>
+
+  <!-- Title Box -->
+  <rect x="220" y="24" width="1160" height="58" rx="12" fill="#f8fafc" stroke="#1e293b" stroke-width="2.2"/>
+  <text x="800" y="62" class="title">Hình 2.3: Biểu đồ ca sử dụng hệ thống thời trang LSOUL</text>
+
+  <!-- System Boundary -->
+  <rect x="295" y="108" width="995" height="1905" rx="16" fill="#ffffff" stroke="#0f172a" stroke-width="2.4"/>
+  <text x="792" y="144" class="sysTitle">Hệ thống thương mại điện tử thời trang LSOUL</text>
+
+  <!-- ==================== ACTORS LEFT ==================== -->
+  <!-- Khách truy cập -->
+  <g transform="translate(115, 290)">
+    <circle cx="0" cy="-35" r="18" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="0" y1="-17" x2="0" y2="28" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="-26" y1="0" x2="26" y2="0" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="0" y1="28" x2="-22" y2="62" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="0" y1="28" x2="22" y2="62" stroke="#0f172a" stroke-width="2.2"/>
+    <text x="0" y="88" class="actorName">Khách truy cập</text>
+    <text x="0" y="108" class="actorSub">(Chưa đăng nhập)</text>
+  </g>
+
+  <!-- Generalization: Khách hàng -> Khách truy cập -->
+  <line x1="115" y1="860" x2="115" y2="412" stroke="#0f172a" stroke-width="2.2" marker-end="url(#generalize)"/>
+  <text x="72" y="640" class="actorSub" transform="rotate(-90 72 640)">Kế thừa quyền xem</text>
+
+  <!-- Khách hàng -->
+  <g transform="translate(115, 920)">
+    <circle cx="0" cy="-35" r="18" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.4"/>
+    <line x1="0" y1="-17" x2="0" y2="28" stroke="#1d4ed8" stroke-width="2.4"/>
+    <line x1="-26" y1="0" x2="26" y2="0" stroke="#1d4ed8" stroke-width="2.4"/>
+    <line x1="0" y1="28" x2="-22" y2="62" stroke="#1d4ed8" stroke-width="2.4"/>
+    <line x1="0" y1="28" x2="22" y2="62" stroke="#1d4ed8" stroke-width="2.4"/>
+    <text x="0" y="88" class="actorName" style="fill:#1d4ed8;">Khách hàng</text>
+    <text x="0" y="108" class="actorSub">User.role = customer</text>
+  </g>
+
+  <!-- Quản trị viên -->
+  <g transform="translate(115, 1835)">
+    <circle cx="0" cy="-35" r="18" fill="#ffffff" stroke="#047857" stroke-width="2.4"/>
+    <line x1="0" y1="-17" x2="0" y2="28" stroke="#047857" stroke-width="2.4"/>
+    <line x1="-26" y1="0" x2="26" y2="0" stroke="#047857" stroke-width="2.4"/>
+    <line x1="0" y1="28" x2="-22" y2="62" stroke="#047857" stroke-width="2.4"/>
+    <line x1="0" y1="28" x2="22" y2="62" stroke="#047857" stroke-width="2.4"/>
+    <text x="0" y="88" class="actorName" style="fill:#047857;">Quản trị viên</text>
+    <text x="0" y="108" class="actorSub">User.role = admin</text>
+  </g>
+
+  <!-- ==================== ACTORS RIGHT ==================== -->
+  <!-- Dịch vụ AI -->
+  <g transform="translate(1455, 830)">
+    <rect x="-112" y="-76" width="224" height="196" rx="12" fill="#f5f3ff" stroke="#6d28d9" stroke-width="2"/>
+    <circle cx="0" cy="-36" r="16" fill="#ffffff" stroke="#6d28d9" stroke-width="2.2"/>
+    <line x1="0" y1="-20" x2="0" y2="18" stroke="#6d28d9" stroke-width="2.2"/>
+    <line x1="-22" y1="-4" x2="22" y2="-4" stroke="#6d28d9" stroke-width="2.2"/>
+    <line x1="0" y1="18" x2="-18" y2="46" stroke="#6d28d9" stroke-width="2.2"/>
+    <line x1="0" y1="18" x2="18" y2="46" stroke="#6d28d9" stroke-width="2.2"/>
+    <text x="0" y="72" class="actorName" style="fill:#6d28d9;">Dịch vụ AI</text>
+    <text x="0" y="92" class="actorSub">(Gemini / IDM-VTON</text>
+    <text x="0" y="109" class="actorSub">/ FASHN / HF)</text>
+  </g>
+
+  <!-- Cổng thanh toán -->
+  <g transform="translate(1455, 1345)">
+    <rect x="-112" y="-76" width="224" height="180" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+    <circle cx="0" cy="-36" r="16" fill="#ffffff" stroke="#c2410c" stroke-width="2.2"/>
+    <line x1="0" y1="-20" x2="0" y2="18" stroke="#c2410c" stroke-width="2.2"/>
+    <line x1="-22" y1="-4" x2="22" y2="-4" stroke="#c2410c" stroke-width="2.2"/>
+    <line x1="0" y1="18" x2="-18" y2="46" stroke="#c2410c" stroke-width="2.2"/>
+    <line x1="0" y1="18" x2="18" y2="46" stroke="#c2410c" stroke-width="2.2"/>
+    <text x="0" y="72" class="actorName" style="fill:#c2410c;">Cổng thanh toán</text>
+    <text x="0" y="92" class="actorSub">(SePay / PayOS)</text>
+  </g>
+
+  <!-- ==================== GROUPS ==================== -->
+  <!-- G01 -->
+  <rect x="330" y="165" width="925" height="230" class="grp"/>
+  <text x="792" y="195" class="grpTitle">G01 – Quản lý tài khoản</text>
+
+  <!-- G02 -->
+  <rect x="330" y="415" width="925" height="310" class="grp"/>
+  <text x="792" y="445" class="grpTitle">G02 – Khám phá &amp; Lựa chọn sản phẩm</text>
+
+  <!-- G03 -->
+  <rect x="330" y="745" width="925" height="350" class="grp"/>
+  <text x="792" y="775" class="grpTitle">G03 – Yêu thích, Phối đồ &amp; Thử đồ ảo bằng AI (Yêu cầu đăng nhập)</text>
+
+  <!-- G04 -->
+  <rect x="330" y="1115" width="925" height="310" class="grp"/>
+  <text x="792" y="1145" class="grpTitle">G04 – Giỏ hàng, Đặt hàng &amp; Thanh toán</text>
+
+  <!-- G05 -->
+  <rect x="330" y="1445" width="925" height="275" class="grp"/>
+  <text x="792" y="1475" class="grpTitle">G05 – Trợ lý mua sắm AI</text>
+
+  <!-- G06 -->
+  <rect x="330" y="1740" width="925" height="245" class="grp"/>
+  <text x="792" y="1770" class="grpTitle">G06 – Quản trị hệ thống</text>
+
+  <!-- ==================== CONNECTIONS (BEHIND OVALS) ==================== -->
+  <!-- Khách truy cập bus at x=215 -->
+  <path class="assoc" d="M 145 290 H 215"/>
+  <!-- Guest to G01 (UC01, UC02, UC04) -->
+  <path class="assoc" d="M 215 245 V 575"/>
+  <path class="assoc" d="M 215 245 H 370"/>
+  <path class="assoc" d="M 215 245 L 350 245 Q 520 205 680 245"/>
+  <path class="assoc" d="M 215 340 H 370"/>
+  <!-- Guest to G02 (UC09, UC10, UC11, UC13, UC14, UC15) -->
+  <path class="assoc" d="M 215 500 H 370"/>
+  <path class="assoc" d="M 215 575 H 370"/>
+  <path class="assoc" d="M 215 500 L 215 660 H 370"/>
+  <!-- Guest to UC10, UC13, UC15 via clean horizontal sub-branches -->
+  <path class="assoc" d="M 215 470 H 785 V 480"/>
+  <path class="assoc" d="M 215 552 H 785 V 562"/>
+  <path class="assoc" d="M 215 632 H 785 V 642"/>
+  <!-- Guest to UC31 (chat guest) -->
+  <path class="assoc" d="M 190 290 V 1545 H 370"/>
+
+  <!-- Khách hàng bus at x=248 -->
+  <path class="assocBlue" d="M 145 920 H 248"/>
+  <path class="assocBlue" d="M 248 245 V 1650"/>
+  <!-- Customer to G01: UC03, UC06, UC08 -->
+  <path class="assocBlue" d="M 248 212 H 1090 V 224"/>
+  <path class="assocBlue" d="M 248 310 H 785 V 320"/>
+  <path class="assocBlue" d="M 248 380 H 1090 V 365"/>
+  <!-- Customer to G03: UC16, UC18, UC20, UC22 -->
+  <path class="assocBlue" d="M 248 840 H 370"/>
+  <path class="assocBlue" d="M 248 935 H 370"/>
+  <path class="assocBlue" d="M 248 1035 H 370"/>
+  <path class="assocBlue" d="M 248 795 H 1085 V 810"/>
+  <path class="assocBlue" d="M 248 1075 H 790 V 1060"/>
+  <!-- Customer to G04: UC23, UC25, UC26, UC29 -->
+  <path class="assocBlue" d="M 248 1215 H 370"/>
+  <path class="assocBlue" d="M 248 1175 H 785 V 1190"/>
+  <path class="assocBlue" d="M 248 1165 H 1085 V 1190"/>
+  <path class="assocBlue" d="M 248 1345 H 370"/>
+  <!-- Customer to G05: UC31, UC32, UC33 -->
+  <path class="assocBlue" d="M 248 1535 H 370"/>
+  <path class="assocBlue" d="M 248 1500 H 785 V 1515"/>
+  <path class="assocBlue" d="M 248 1490 H 1085 V 1515"/>
+
+  <!-- Quản trị viên bus at x=248 (G06) -->
+  <path class="assocGreen" d="M 145 1835 H 260"/>
+  <path class="assocGreen" d="M 260 1835 H 370"/>
+  <path class="assocGreen" d="M 260 1835 V 1925 H 785 V 1885"/>
+  <path class="assocGreen" d="M 260 1945 H 1090 V 1885"/>
+  <path class="assocGreen" d="M 260 1835 V 1945"/>
+
+  <!-- Dịch vụ AI connections (right bus x=1315) -->
+  <path class="assocPurple" d="M 1343 830 H 1315"/>
+  <path class="assocPurple" d="M 1315 505 V 1655"/>
+  <path class="assocPurple" d="M 1315 505 H 1210"/> <!-- UC10.1 -->
+  <path class="assocPurple" d="M 1315 840 H 1210"/> <!-- UC20 -->
+  <path class="assocPurple" d="M 1315 950 H 1210"/> <!-- UC20.1 -->
+  <path class="assocPurple" d="M 1315 1595 H 590 V 1575"/> <!-- UC31 -->
+  <path class="assocPurple" d="M 1315 1655 H 905"/> <!-- UC32.1 -->
+  <path class="assocPurple" d="M 1315 1545 H 905"/> <!-- UC32 -->
+
+  <!-- Cổng thanh toán (SePay / PayOS) -> ONLY UC28 (Thanh toán QR & Xác nhận)! -->
+  <path class="assocOrange" d="M 1343 1345 H 1210"/>
+
+  <!-- ==================== USE CASE OVALS ==================== -->
+  <!-- G01 -->
+  <g>
+    <ellipse cx="485" cy="248" rx="122" ry="34" class="uc"/>
+    <text x="485" y="244" class="ucText">UC01 – Đăng ký</text>
+    <text x="485" y="263" class="ucText">tài khoản</text>
+
+    <ellipse cx="790" cy="248" rx="122" ry="34" class="uc"/>
+    <text x="790" y="253" class="ucText">UC02 – Đăng nhập</text>
+
+    <ellipse cx="1095" cy="248" rx="122" ry="34" class="uc"/>
+    <text x="1095" y="253" class="ucText">UC03 – Đăng xuất</text>
+
+    <ellipse cx="485" cy="340" rx="122" ry="34" class="uc"/>
+    <text x="485" y="336" class="ucText">UC04 – Quên &amp;</text>
+    <text x="485" y="355" class="ucText">Đặt lại mật khẩu</text>
+
+    <ellipse cx="790" cy="340" rx="122" ry="34" class="uc"/>
+    <text x="790" y="336" class="ucText">UC06 – Quản lý</text>
+    <text x="790" y="355" class="ucText">hồ sơ &amp; mật khẩu</text>
+
+    <ellipse cx="1095" cy="340" rx="122" ry="34" class="uc"/>
+    <text x="1095" y="336" class="ucText">UC08 – Quản lý</text>
+    <text x="1095" y="355" class="ucText">địa chỉ giao hàng</text>
+  </g>
+
+  <!-- G02 -->
+  <g>
+    <ellipse cx="485" cy="505" rx="122" ry="33" class="uc"/>
+    <text x="485" y="501" class="ucText">UC09 – Xem danh sách</text>
+    <text x="485" y="520" class="ucText">sản phẩm</text>
+
+    <ellipse cx="785" cy="505" rx="115" ry="33" class="uc"/>
+    <text x="785" y="501" class="ucText">UC10 – Tìm kiếm</text>
+    <text x="785" y="520" class="ucText">sản phẩm</text>
+
+    <ellipse cx="1100" cy="505" rx="115" ry="33" class="uc"/>
+    <text x="1100" y="501" class="ucText">UC10.1 – Tìm kiếm</text>
+    <text x="1100" y="520" class="ucText">bằng ảnh AI</text>
+    <line x1="985" y1="505" x2="904" y2="505" class="dash"/>
+    <text x="945" y="495" class="stereo">&lt;&lt;extend&gt;&gt;</text>
+
+    <ellipse cx="485" cy="585" rx="122" ry="31" class="uc"/>
+    <text x="485" y="590" class="ucText">UC11–12 – Lọc &amp; Sắp xếp</text>
+
+    <ellipse cx="785" cy="585" rx="115" ry="31" class="uc"/>
+    <text x="785" y="581" class="ucText">UC13 – Xem chi tiết</text>
+    <text x="785" y="600" class="ucText">sản phẩm</text>
+
+    <ellipse cx="485" cy="668" rx="122" ry="31" class="uc"/>
+    <text x="485" y="673" class="ucText">UC14 – Chọn màu sắc</text>
+
+    <ellipse cx="785" cy="668" rx="115" ry="31" class="uc"/>
+    <text x="785" y="673" class="ucText">UC15 – Chọn kích cỡ</text>
+
+    <ellipse cx="1100" cy="668" rx="115" ry="31" class="uc"/>
+    <text x="1100" y="664" class="ucText">UC15.1 – Gợi ý cỡ</text>
+    <text x="1100" y="683" class="ucText">theo số đo (Smart Fit)</text>
+    <line x1="985" y1="668" x2="904" y2="668" class="dash"/>
+    <text x="945" y="658" class="stereo">&lt;&lt;extend&gt;&gt;</text>
+  </g>
+
+  <!-- G03: FIXED <<include>> UC20 -> UC18 and UC20 -> UC19 -->
+  <g>
+    <ellipse cx="485" cy="840" rx="122" ry="33" class="uc"/>
+    <text x="485" y="836" class="ucText">UC16–17 – Thêm &amp; Xem</text>
+    <text x="485" y="855" class="ucText">danh sách yêu thích</text>
+
+    <ellipse cx="765" cy="840" rx="115" ry="33" class="uc"/>
+    <text x="765" y="845" class="ucText">UC18 – Phối trang phục</text>
+
+    <ellipse cx="1095" cy="840" rx="120" ry="35" class="uc" style="stroke:#1d4ed8;stroke-width:2.2;"/>
+    <text x="1095" y="836" class="ucBold">UC20 – Thử đồ ảo</text>
+    <text x="1095" y="855" class="ucBold">bằng AI</text>
+
+    <!-- UC20 --<<include>>--> UC18 -->
+    <line x1="975" y1="840" x2="884" y2="840" class="dash"/>
+    <text x="930" y="828" class="stereo">&lt;&lt;include&gt;&gt;</text>
+
+    <!-- UC19: Tải ảnh cá nhân & xác nhận đồng ý AI -->
+    <ellipse cx="765" cy="952" rx="128" ry="35" class="uc"/>
+    <text x="765" y="948" class="ucText">UC19 – Tải ảnh cá nhân</text>
+    <text x="765" y="967" class="ucText">&amp; Xác nhận đồng ý AI</text>
+
+    <!-- UC20 --<<include>>--> UC19 -->
+    <line x1="1012" y1="868" x2="862" y2="928" class="dash"/>
+    <text x="965" y="914" class="stereo">&lt;&lt;include&gt;&gt;</text>
+
+    <!-- UC20.1 --<<extend>>--> UC20 -->
+    <ellipse cx="1095" cy="952" rx="120" ry="33" class="uc"/>
+    <text x="1095" y="948" class="ucText">UC20.1 – Đánh giá</text>
+    <text x="1095" y="967" class="ucText">bộ phối AI Stylist</text>
+    <line x1="1095" y1="919" x2="1095" y2="879" class="dash"/>
+    <text x="1152" y="902" class="stereo">&lt;&lt;extend&gt;&gt;</text>
+
+    <!-- UC20.2 --<<extend>>--> UC20.1 -->
+    <ellipse cx="1095" cy="1042" rx="120" ry="31" class="uc"/>
+    <text x="1095" y="1038" class="ucText">UC20.2 – Phản hồi</text>
+    <text x="1095" y="1057" class="ucText">gợi ý AI Stylist</text>
+    <line x1="1095" y1="1011" x2="1095" y2="989" class="dash"/>
+    <text x="1152" y="1003" class="stereo">&lt;&lt;extend&gt;&gt;</text>
+
+    <ellipse cx="485" cy="942" rx="122" ry="31" class="uc"/>
+    <text x="485" y="938" class="ucText">UC21 – Điều chỉnh màu</text>
+    <text x="485" y="957" class="ucText">&amp; cỡ sau khi thử</text>
+
+    <ellipse cx="485" cy="1038" rx="122" ry="31" class="uc"/>
+    <text x="485" y="1034" class="ucText">UC22 – Thêm cả bộ</text>
+    <text x="485" y="1053" class="ucText">phối vào giỏ hàng</text>
+  </g>
+
+  <!-- G04: FIXED Cổng thanh toán -> UC28, UC26 <<include>> UC27, UC28 <<extend>> UC27 -->
+  <g>
+    <ellipse cx="485" cy="1218" rx="122" ry="33" class="uc"/>
+    <text x="485" y="1214" class="ucText">UC23–24 – Thêm &amp;</text>
+    <text x="485" y="1233" class="ucText">Cập nhật giỏ hàng</text>
+
+    <ellipse cx="785" cy="1218" rx="115" ry="33" class="uc"/>
+    <text x="785" y="1223" class="ucText">UC25 – Áp mã giảm giá</text>
+
+    <ellipse cx="1090" cy="1218" rx="122" ry="35" class="uc" style="stroke:#1d4ed8;stroke-width:2.2;"/>
+    <text x="1090" y="1214" class="ucBold">UC26 – Đặt hàng</text>
+    <text x="1090" y="1233" class="ucText">(Giỏ hàng / Mua ngay)</text>
+
+    <ellipse cx="485" cy="1345" rx="122" ry="33" class="uc"/>
+    <text x="485" y="1341" class="ucText">UC29–30 – Lịch sử &amp;</text>
+    <text x="485" y="1360" class="ucText">Theo dõi đơn hàng</text>
+
+    <ellipse cx="785" cy="1345" rx="120" ry="33" class="uc"/>
+    <text x="785" y="1341" class="ucText">UC27 – Chọn hình thức</text>
+    <text x="785" y="1360" class="ucText">thanh toán (COD / QR)</text>
+
+    <ellipse cx="1090" cy="1345" rx="122" ry="35" class="uc" style="stroke:#c2410c;stroke-width:2.2;"/>
+    <text x="1090" y="1341" class="ucBold">UC28 – Thanh toán QR</text>
+    <text x="1090" y="1360" class="ucText">&amp; Đối soát tự động</text>
+
+    <!-- UC26 --<<include>>--> UC27 -->
+    <line x1="1010" y1="1248" x2="862" y2="1318" class="dash"/>
+    <text x="908" y="1282" class="stereo">&lt;&lt;include&gt;&gt;</text>
+
+    <!-- UC28 --<<extend>>--> UC27 -->
+    <line x1="968" y1="1345" x2="909" y2="1345" class="dash"/>
+    <text x="940" y="1335" class="stereo">&lt;&lt;extend&gt;&gt;</text>
+  </g>
+
+  <!-- G05 -->
+  <g>
+    <ellipse cx="485" cy="1540" rx="122" ry="33" class="uc"/>
+    <text x="485" y="1536" class="ucText">UC31 – Tư vấn sản</text>
+    <text x="485" y="1555" class="ucText">phẩm, phối đồ &amp; cỡ</text>
+
+    <ellipse cx="785" cy="1540" rx="120" ry="33" class="uc"/>
+    <text x="785" y="1536" class="ucText">UC32 – Thao tác mua</text>
+    <text x="785" y="1555" class="ucText">sắm trong hội thoại</text>
+
+    <ellipse cx="1095" cy="1540" rx="120" ry="33" class="uc"/>
+    <text x="1095" y="1536" class="ucText">UC33 – Quản lý lịch sử</text>
+    <text x="1095" y="1555" class="ucText">trò chuyện AI</text>
+
+    <ellipse cx="785" cy="1655" rx="132" ry="33" class="uc"/>
+    <text x="785" y="1651" class="ucText">UC32.1 – Thử đồ AI &amp;</text>
+    <text x="785" y="1670" class="ucText">Chốt đơn trực tiếp</text>
+
+    <line x1="785" y1="1622" x2="785" y2="1577" class="dash"/>
+    <text x="842" y="1603" class="stereo">&lt;&lt;extend&gt;&gt;</text>
+    <line x1="665" y1="1540" x2="611" y2="1540" class="dash"/>
+    <text x="638" y="1528" class="stereo">&lt;&lt;extend&gt;&gt;</text>
+  </g>
+
+  <!-- G06 -->
+  <g>
+    <ellipse cx="485" cy="1845" rx="124" ry="36" class="uc" style="stroke:#047857;stroke-width:2;"/>
+    <text x="485" y="1841" class="ucText">UC34 – Quản lý sản</text>
+    <text x="485" y="1860" class="ucText">phẩm, biến thể &amp; tồn kho</text>
+
+    <ellipse cx="790" cy="1845" rx="124" ry="36" class="uc" style="stroke:#047857;stroke-width:2;"/>
+    <text x="790" y="1841" class="ucText">UC35 – Quản lý đơn</text>
+    <text x="790" y="1860" class="ucText">hàng, vận hành &amp; hoàn tồn</text>
+
+    <ellipse cx="1095" cy="1845" rx="124" ry="36" class="uc" style="stroke:#047857;stroke-width:2;"/>
+    <text x="1095" y="1841" class="ucText">UC36 – Thống kê doanh</text>
+    <text x="1095" y="1860" class="ucText">thu &amp; giám sát dịch vụ AI</text>
+  </g>
+</svg>
+</body></html>

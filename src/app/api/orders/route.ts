@@ -6,6 +6,7 @@ import { couponDiscount, couponIsUsable } from "@/lib/server/coupon";
 import { getDb } from "@/lib/server/db";
 import { fromProductRow } from "@/lib/server/product-db";
 import { serializeOrder } from "@/lib/server/order-serializer";
+import { expireOverdueQrOrders, QR_PAYMENT_TIMEOUT_MS } from "@/lib/server/order-expiration";
 import { recordBehaviorEvent, rebuildUserStyleProfile } from "@/lib/server/style-learning";
 
 export const runtime = "nodejs";
@@ -14,7 +15,7 @@ type OrderRequest = {
   items?: CartLine[];
   couponCode?: string;
   payment?: "qr" | "cod";
-  checkoutMode?: "cart" | "buy_now";
+  checkoutMode?: "cart" | "buy_now" | "chat_direct";
   note?: string;
   customer?: { name?: string; phone?: string; address?: string; city?: string };
 };
@@ -32,7 +33,9 @@ export async function POST(request: Request) {
   const items = (body.items ?? []).filter((line) => line.product?.id && line.size && line.quantity > 0);
 
   if (!items.length) return NextResponse.json({ error: "Không có sản phẩm để thanh toán." }, { status: 400 });
-  const isBuyNow = body.checkoutMode === "buy_now";
+  const checkoutMode = body.checkoutMode ?? "cart";
+  const isBuyNow = checkoutMode === "buy_now";
+  const preserveCart = checkoutMode === "buy_now" || checkoutMode === "chat_direct";
   if (isBuyNow && items.length !== 1) return NextResponse.json({ error: "Mua ngay chỉ cho phép một sản phẩm." }, { status: 400 });
 
   const customer = {
@@ -46,6 +49,9 @@ export async function POST(request: Request) {
   }
 
   try {
+    // Release stock held by any overdue unpaid QR orders before validating availability.
+    await expireOverdueQrOrders(db);
+
     const created = await db.$transaction(async (tx) => {
       const productIds = Array.from(new Set(items.map((line) => line.product.id)));
       const products = await tx.product.findMany({
@@ -107,6 +113,7 @@ export async function POST(request: Request) {
           total,
           payment: body.payment === "cod" ? "cod" : "qr",
           paymentStatus: body.payment === "cod" ? "cod_pending" : "pending",
+          paymentExpiresAt: body.payment === "cod" ? null : new Date(Date.now() + QR_PAYMENT_TIMEOUT_MS),
           status: "processing",
           customerName: customer.name,
           phone: customer.phone,
@@ -132,7 +139,7 @@ export async function POST(request: Request) {
       if (coupon) {
         await tx.coupon.update({ where: { code: coupon.code }, data: { usedCount: { increment: 1 } } });
       }
-      if (currentUser && !isBuyNow) {
+      if (currentUser && !preserveCart) {
         await tx.cartItem.deleteMany({ where: { userId: currentUser.id } });
       }
 

@@ -23,6 +23,12 @@ export async function POST(request: Request) {
     if (!db) return NextResponse.json({ recorded: false, learned: false, mode: "browser" });
 
     const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Vui lòng đăng nhập để gửi phản hồi AI Stylist." },
+        { status: 401 }
+      );
+    }
     const body = await request.json() as { tryOnSessionId?: string; reaction?: Reaction };
     const reaction = body.reaction && reactions[body.reaction];
 

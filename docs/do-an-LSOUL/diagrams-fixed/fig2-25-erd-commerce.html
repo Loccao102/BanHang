@@ -1,0 +1,179 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #ffffff;
+    font-family: "Segoe UI", "Arial", sans-serif;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+  svg { display: block; }
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" width="1750" height="1320" viewBox="0 0 1750 1320">
+  <rect x="0" y="0" width="1750" height="1320" fill="#ffffff"/>
+  <text x="875" y="46" text-anchor="middle" font-size="28" font-weight="700" fill="#0f172a">Hình 2.25: Sơ đồ thực thể liên kết (ERD) – Phân hệ Tài khoản, Sản phẩm và Đơn hàng</text>
+  <text x="875" y="76" text-anchor="middle" font-size="17" fill="#475569">Cơ sở dữ liệu thương mại cốt lõi LSOUL (PostgreSQL / Prisma – G01, G02, G04, G06)</text>
+
+  <!-- Relations (drawn behind cards) -->
+  <g stroke="#475569" stroke-width="2.2" fill="none">
+    <!-- User -> Address, Session, PasswordResetToken -->
+    <path d="M 205 330 V 405"/>
+    <path d="M 380 265 H 415 V 705 H 380"/>
+    <path d="M 415 705 V 1015 H 380"/>
+    <!-- User -> WishlistItem, CartItem, Order -->
+    <path d="M 380 185 H 460 V 795 H 485"/>
+    <path d="M 460 795 V 1045 H 485"/>
+    <path d="M 380 155 H 915"/>
+    <!-- Product -> ProductVariant, WishlistItem, CartItem -->
+    <path d="M 670 390 V 450"/>
+    <path d="M 855 310 H 885 V 795 H 855"/>
+    <path d="M 885 795 V 1045 H 855"/>
+    <!-- Coupon -> Order -->
+    <path d="M 1360 220 H 1300"/>
+    <!-- Order -> OrderItem, PaymentTransaction -->
+    <path d="M 1110 538 V 605"/>
+    <path d="M 1300 410 H 1335 V 775 H 1360"/>
+    <!-- ProductVariant -> OrderItem -->
+    <path d="M 855 600 H 915 V 715 H 915"/>
+  </g>
+
+  <!-- Cardinality labels -->
+  <g font-size="13.5" font-weight="700" fill="#1e293b">
+    <text x="216" y="355">1</text><text x="216" y="396">0..n</text>
+    <text x="392" y="148">0..1</text><text x="875" y="148">0..n</text>
+    <text x="680" y="414">1</text><text x="680" y="442">1..n</text>
+    <text x="1308" y="210">0..n</text><text x="1340" y="242">0..1</text>
+    <text x="1122" y="555">1</text><text x="1122" y="596">1..n</text>
+    <text x="1310" y="400">1</text><text x="1302" y="766">0..n</text>
+  </g>
+
+  <!-- COL 1: Tài khoản -->
+  
+  <g>
+    <rect x="30" y="108" width="350" height="228" rx="10" fill="#ffffff" stroke="#be185d" stroke-width="2.2"/>
+    <path d="M 30 118 Q 30 108 40 108 H 370 Q 380 108 380 118 V 160 H 30 Z" fill="#fce7f3" stroke="#be185d" stroke-width="2.2"/>
+    <text x="205" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">User</text>
+    <text x="205" y="151" text-anchor="middle" font-size="13" fill="#334155">Tài khoản người dùng</text>
+    <text x="44" y="182" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="368" y="182" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="44" y="209" font-size="14.5" font-weight="500" fill="#0f172a">email: String</text><text x="368" y="209" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="44" y="236" font-size="14.5" font-weight="500" fill="#0f172a">passwordHash: String</text><text x="44" y="263" font-size="14.5" font-weight="500" fill="#0f172a">name: String; phone: String?</text><text x="44" y="290" font-size="14.5" font-weight="500" fill="#0f172a">role: UserRole (customer | admin)</text><text x="44" y="317" font-size="14.5" font-weight="500" fill="#0f172a">createdAt / updatedAt: DateTime</text>
+  </g>
+
+  
+  <g>
+    <rect x="30" y="405" width="350" height="201" rx="10" fill="#ffffff" stroke="#be185d" stroke-width="2.2"/>
+    <path d="M 30 415 Q 30 405 40 405 H 370 Q 380 405 380 415 V 457 H 30 Z" fill="#fce7f3" stroke="#be185d" stroke-width="2.2"/>
+    <text x="205" y="429" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Address</text>
+    <text x="205" y="448" text-anchor="middle" font-size="13" fill="#334155">Địa chỉ giao hàng</text>
+    <text x="44" y="479" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="368" y="479" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="44" y="506" font-size="14.5" font-weight="500" fill="#0f172a">userId: String → User.id</text><text x="368" y="506" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="44" y="533" font-size="14.5" font-weight="500" fill="#0f172a">label: String; recipientName: String</text><text x="44" y="560" font-size="14.5" font-weight="500" fill="#0f172a">phone: String; address: String</text><text x="44" y="587" font-size="14.5" font-weight="500" fill="#0f172a">city: String; isDefault: Boolean</text>
+  </g>
+
+  
+  <g>
+    <rect x="30" y="650" width="350" height="174" rx="10" fill="#ffffff" stroke="#be185d" stroke-width="2.2"/>
+    <path d="M 30 660 Q 30 650 40 650 H 370 Q 380 650 380 660 V 702 H 30 Z" fill="#fce7f3" stroke="#be185d" stroke-width="2.2"/>
+    <text x="205" y="674" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Session</text>
+    <text x="205" y="693" text-anchor="middle" font-size="13" fill="#334155">Phiên đăng nhập</text>
+    <text x="44" y="724" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="368" y="724" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="44" y="751" font-size="14.5" font-weight="500" fill="#0f172a">tokenHash: String</text><text x="368" y="751" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="44" y="778" font-size="14.5" font-weight="500" fill="#0f172a">userId: String → User.id</text><text x="368" y="778" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="44" y="805" font-size="14.5" font-weight="500" fill="#0f172a">expiresAt / createdAt: DateTime</text>
+  </g>
+
+  
+  <g>
+    <rect x="30" y="880" width="350" height="174" rx="10" fill="#ffffff" stroke="#be185d" stroke-width="2.2"/>
+    <path d="M 30 890 Q 30 880 40 880 H 370 Q 380 880 380 890 V 932 H 30 Z" fill="#fce7f3" stroke="#be185d" stroke-width="2.2"/>
+    <text x="205" y="904" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">PasswordResetToken</text>
+    <text x="205" y="923" text-anchor="middle" font-size="13" fill="#334155">Mã đặt lại mật khẩu</text>
+    <text x="44" y="954" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="368" y="954" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="44" y="981" font-size="14.5" font-weight="500" fill="#0f172a">tokenHash: String</text><text x="368" y="981" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="44" y="1008" font-size="14.5" font-weight="500" fill="#0f172a">userId: String → User.id</text><text x="368" y="1008" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="44" y="1035" font-size="14.5" font-weight="500" fill="#0f172a">expiresAt: DateTime; usedAt: DateTime?</text>
+  </g>
+
+  <!-- COL 2: Danh mục & Giỏ -->
+  
+  <g>
+    <rect x="485" y="108" width="370" height="282" rx="10" fill="#ffffff" stroke="#7e22ce" stroke-width="2.2"/>
+    <path d="M 485 118 Q 485 108 495 108 H 845 Q 855 108 855 118 V 160 H 485 Z" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.2"/>
+    <text x="670" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Product</text>
+    <text x="670" y="151" text-anchor="middle" font-size="13" fill="#334155">Sản phẩm thời trang</text>
+    <text x="499" y="182" font-size="14.5" font-weight="700" fill="#0f172a">id: String</text><text x="843" y="182" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="499" y="209" font-size="14.5" font-weight="500" fill="#0f172a">sku: String</text><text x="843" y="209" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="499" y="236" font-size="14.5" font-weight="500" fill="#0f172a">groupCode: String?; name: String</text><text x="499" y="263" font-size="14.5" font-weight="500" fill="#0f172a">category: String; type: String</text><text x="499" y="290" font-size="14.5" font-weight="500" fill="#0f172a">price: Int; oldPrice: Int?</text><text x="499" y="317" font-size="14.5" font-weight="500" fill="#0f172a">color: String; colorFamily: String</text><text x="499" y="344" font-size="14.5" font-weight="500" fill="#0f172a">sizes: Json; stock: Int; active: Boolean</text><text x="499" y="371" font-size="14.5" font-weight="500" fill="#0f172a">image / tryOnImage: String?</text>
+  </g>
+
+  
+  <g>
+    <rect x="485" y="450" width="370" height="201" rx="10" fill="#ffffff" stroke="#7e22ce" stroke-width="2.2"/>
+    <path d="M 485 460 Q 485 450 495 450 H 845 Q 855 450 855 460 V 502 H 485 Z" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.2"/>
+    <text x="670" y="474" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">ProductVariant</text>
+    <text x="670" y="493" text-anchor="middle" font-size="13" fill="#334155">Biến thể cỡ & tồn kho</text>
+    <text x="499" y="524" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="843" y="524" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="499" y="551" font-size="14.5" font-weight="500" fill="#0f172a">productId: String → Product.id</text><text x="843" y="551" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="499" y="578" font-size="14.5" font-weight="500" fill="#0f172a">sku: String</text><text x="843" y="578" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="499" y="605" font-size="14.5" font-weight="500" fill="#0f172a">size: String  [UQ(productId, size)]</text><text x="843" y="605" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="499" y="632" font-size="14.5" font-weight="500" fill="#0f172a">stock: Int; active: Boolean</text>
+  </g>
+
+  
+  <g>
+    <rect x="485" y="715" width="370" height="174" rx="10" fill="#ffffff" stroke="#0369a1" stroke-width="2.2"/>
+    <path d="M 485 725 Q 485 715 495 715 H 845 Q 855 715 855 725 V 767 H 485 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.2"/>
+    <text x="670" y="739" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">WishlistItem</text>
+    <text x="670" y="758" text-anchor="middle" font-size="13" fill="#334155">Sản phẩm yêu thích</text>
+    <text x="499" y="789" font-size="14.5" font-weight="700" fill="#0f172a">id: Int (Auto)</text><text x="843" y="789" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="499" y="816" font-size="14.5" font-weight="500" fill="#0f172a">userId: String → User.id</text><text x="843" y="816" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="499" y="843" font-size="14.5" font-weight="500" fill="#0f172a">productId: String → Product.id</text><text x="843" y="843" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="499" y="870" font-size="14.5" font-weight="500" fill="#0f172a">createdAt: DateTime [UQ(user, prod)]</text><text x="843" y="870" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text>
+  </g>
+
+  
+  <g>
+    <rect x="485" y="950" width="370" height="201" rx="10" fill="#ffffff" stroke="#0369a1" stroke-width="2.2"/>
+    <path d="M 485 960 Q 485 950 495 950 H 845 Q 855 950 855 960 V 1002 H 485 Z" fill="#e0f2fe" stroke="#0369a1" stroke-width="2.2"/>
+    <text x="670" y="974" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">CartItem</text>
+    <text x="670" y="993" text-anchor="middle" font-size="13" fill="#334155">Dòng giỏ hàng</text>
+    <text x="499" y="1024" font-size="14.5" font-weight="700" fill="#0f172a">id: Int (Auto)</text><text x="843" y="1024" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="499" y="1051" font-size="14.5" font-weight="500" fill="#0f172a">userId: String → User.id</text><text x="843" y="1051" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="499" y="1078" font-size="14.5" font-weight="500" fill="#0f172a">productId: String → Product.id</text><text x="843" y="1078" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="499" y="1105" font-size="14.5" font-weight="500" fill="#0f172a">size: String; quantity: Int</text><text x="499" y="1132" font-size="14.5" font-weight="500" fill="#0f172a">UQ(userId, productId, size)</text><text x="843" y="1132" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text>
+  </g>
+
+  <!-- COL 3: Đơn hàng -->
+  
+  <g>
+    <rect x="915" y="108" width="385" height="417" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 915 118 Q 915 108 925 108 H 1290 Q 1300 108 1300 118 V 160 H 915 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="1107.5" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Order</text>
+    <text x="1107.5" y="151" text-anchor="middle" font-size="13" fill="#334155">Đơn hàng</text>
+    <text x="929" y="182" font-size="14.5" font-weight="700" fill="#0f172a">id: String (Mã đơn LS...)</text><text x="1288" y="182" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="929" y="209" font-size="14.5" font-weight="500" fill="#0f172a">userId: String? → User.id</text><text x="1288" y="209" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="929" y="236" font-size="14.5" font-weight="500" fill="#0f172a">couponCode: String? → Coupon.code</text><text x="1288" y="236" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="929" y="263" font-size="14.5" font-weight="500" fill="#0f172a">subtotal / shipping / discount / total: Int</text><text x="929" y="290" font-size="14.5" font-weight="500" fill="#0f172a">payment: PaymentMethod (qr | cod)</text><text x="929" y="317" font-size="14.5" font-weight="500" fill="#0f172a">paymentStatus: PaymentStatus</text><text x="929" y="344" font-size="14.5" font-weight="500" fill="#0f172a">status: OrderStatus</text><text x="929" y="371" font-size="14.5" font-weight="500" fill="#0f172a">customerName, phone, address, city</text><text x="929" y="398" font-size="14.5" font-weight="500" fill="#0f172a">shippingCarrier?, trackingCode?</text><text x="929" y="425" font-size="14.5" font-weight="500" fill="#0f172a">paidAt?, paymentProvider?</text><text x="929" y="452" font-size="14.5" font-weight="700" fill="#0f172a">paymentExpiresAt: DateTime? (Hạn QR)</text><text x="929" y="479" font-size="14.5" font-weight="700" fill="#0f172a">stockRestocked: Boolean (Hoàn tồn)</text><text x="929" y="506" font-size="14.5" font-weight="700" fill="#0f172a">returnReceivedAt: DateTime? (Hàng hoàn)</text>
+  </g>
+
+  
+  <g>
+    <rect x="915" y="605" width="385" height="228" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2"/>
+    <path d="M 915 615 Q 915 605 925 605 H 1290 Q 1300 605 1300 615 V 657 H 915 Z" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2"/>
+    <text x="1107.5" y="629" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">OrderItem</text>
+    <text x="1107.5" y="648" text-anchor="middle" font-size="13" fill="#334155">Chi tiết dòng đơn (Snapshot)</text>
+    <text x="929" y="679" font-size="14.5" font-weight="700" fill="#0f172a">id: Int (Auto)</text><text x="1288" y="679" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="929" y="706" font-size="14.5" font-weight="500" fill="#0f172a">orderId: String → Order.id</text><text x="1288" y="706" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="929" y="733" font-size="14.5" font-weight="500" fill="#0f172a">variantId: String? → Variant.id</text><text x="1288" y="733" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="929" y="760" font-size="14.5" font-weight="500" fill="#0f172a">productId: String (Index tham chiếu)</text><text x="929" y="787" font-size="14.5" font-weight="500" fill="#0f172a">productName, productColor, productImage</text><text x="929" y="814" font-size="14.5" font-weight="500" fill="#0f172a">productPrice: Int; size: String?; quantity: Int</text>
+  </g>
+
+  <!-- COL 4: Ưu đãi & Thanh toán -->
+  
+  <g>
+    <rect x="1360" y="108" width="360" height="228" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="2.2"/>
+    <path d="M 1360 118 Q 1360 108 1370 108 H 1710 Q 1720 108 1720 118 V 160 H 1360 Z" fill="#dcfce7" stroke="#15803d" stroke-width="2.2"/>
+    <text x="1540" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Coupon</text>
+    <text x="1540" y="151" text-anchor="middle" font-size="13" fill="#334155">Mã giảm giá</text>
+    <text x="1374" y="182" font-size="14.5" font-weight="700" fill="#0f172a">code: String</text><text x="1708" y="182" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="1374" y="209" font-size="14.5" font-weight="500" fill="#0f172a">type: DiscountType (percentage | fixed)</text><text x="1374" y="236" font-size="14.5" font-weight="500" fill="#0f172a">value: Int; minOrder: Int</text><text x="1374" y="263" font-size="14.5" font-weight="500" fill="#0f172a">maxDiscount: Int?; usageLimit: Int?</text><text x="1374" y="290" font-size="14.5" font-weight="500" fill="#0f172a">usedCount: Int; active: Boolean</text><text x="1374" y="317" font-size="14.5" font-weight="500" fill="#0f172a">startsAt: DateTime?; endsAt: DateTime?</text>
+  </g>
+
+  
+  <g>
+    <rect x="1360" y="560" width="360" height="282" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="2.2"/>
+    <path d="M 1360 570 Q 1360 560 1370 560 H 1710 Q 1720 560 1720 570 V 612 H 1360 Z" fill="#dcfce7" stroke="#15803d" stroke-width="2.2"/>
+    <text x="1540" y="584" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">PaymentTransaction</text>
+    <text x="1540" y="603" text-anchor="middle" font-size="13" fill="#334155">Giao dịch đối soát QR</text>
+    <text x="1374" y="634" font-size="14.5" font-weight="700" fill="#0f172a">id: String (UUID)</text><text x="1708" y="634" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="1374" y="661" font-size="14.5" font-weight="500" fill="#0f172a">orderId: String? → Order.id</text><text x="1708" y="661" text-anchor="end" font-size="13.5" font-weight="700" fill="#1d4ed8">FK</text><text x="1374" y="688" font-size="14.5" font-weight="500" fill="#0f172a">provider: String (sepay | payos)</text><text x="1374" y="715" font-size="14.5" font-weight="500" fill="#0f172a">providerTransactionId: String</text><text x="1708" y="715" text-anchor="end" font-size="13.5" font-weight="700" fill="#047857">UQ</text><text x="1374" y="742" font-size="14.5" font-weight="500" fill="#0f172a">amount: Int; transferType: String</text><text x="1374" y="769" font-size="14.5" font-weight="500" fill="#0f172a">content: String; referenceCode?</text><text x="1374" y="796" font-size="14.5" font-weight="500" fill="#0f172a">matched: Boolean; failureReason?</text><text x="1374" y="823" font-size="14.5" font-weight="500" fill="#0f172a">rawPayload: Json; receivedAt: DateTime</text>
+  </g>
+
+  
+  <g>
+    <rect x="1360" y="940" width="360" height="120" rx="10" fill="#ffffff" stroke="#475569" stroke-width="2.2"/>
+    <path d="M 1360 950 Q 1360 940 1370 940 H 1710 Q 1720 940 1720 950 V 992 H 1360 Z" fill="#f1f5f9" stroke="#475569" stroke-width="2.2"/>
+    <text x="1540" y="964" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">StoreSetting</text>
+    <text x="1540" y="983" text-anchor="middle" font-size="13" fill="#334155">Cấu hình cửa hàng</text>
+    <text x="1374" y="1014" font-size="14.5" font-weight="700" fill="#0f172a">key: String</text><text x="1708" y="1014" text-anchor="end" font-size="13.5" font-weight="700" fill="#b91c1c">PK</text><text x="1374" y="1041" font-size="14.5" font-weight="500" fill="#0f172a">value: String</text>
+  </g>
+
+  <!-- Legend -->
+  <rect x="30" y="1232" width="1690" height="58" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="875" y="1267" text-anchor="middle" font-size="16" font-weight="600" fill="#1e293b">
+    Chú thích: PK = Khóa chính  |  FK = Khóa ngoại  |  UQ = Ràng buộc duy nhất  |  1–0..n / 1–1..n = Lực lượng quan hệ  |  Các bảng AI/cá nhân hóa xem Hình 2.26
+  </text>
+</svg>
+</body></html>

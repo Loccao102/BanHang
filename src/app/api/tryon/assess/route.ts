@@ -45,6 +45,12 @@ export async function POST(request: Request) {
 
     const db = getDb();
     const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Vui lòng đăng nhập để sử dụng đánh giá AI Stylist." },
+        { status: 401 }
+      );
+    }
     let resultImage = String(body.resultImage ?? "");
     let productIds = jsonIds(body.productIds);
     let session: {

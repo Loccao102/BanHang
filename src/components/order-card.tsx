@@ -25,12 +25,14 @@ export function OrderCard({ order, onViewDetail, onPay }: OrderCardProps) {
     }
   }
 
-  const isUnpaid = order.paymentStatus !== "paid" && order.status !== "cancelled";
+  const isUnpaid = order.payment === "qr" && order.paymentStatus === "pending" && order.status !== "cancelled";
 
   const paymentBadge = order.payment === "qr"
     ? order.paymentStatus === "paid"
       ? { text: "VietQR · Đã thanh toán", style: "paid" }
-      : { text: "VietQR · Chờ thanh toán", style: "pending" }
+      : order.paymentStatus === "failed"
+        ? { text: "VietQR · Hết hạn / Hủy", style: "pending" }
+        : { text: "VietQR · Chờ thanh toán", style: "pending" }
     : order.paymentStatus === "paid"
       ? { text: "COD · Đã thanh toán", style: "paid" }
       : { text: "COD · Thu khi nhận hàng", style: "cod" };

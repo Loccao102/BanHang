@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/server/db";
 import { getCurrentUser } from "@/lib/server/auth";
 import { canReadPaymentStatus, canSimulatePayment } from "@/lib/server/payment-access";
+import { expireOverdueQrOrders, getQrPaymentExpiryDate } from "@/lib/server/order-expiration";
 
 export const runtime = "nodejs";
 
@@ -12,6 +13,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!db) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
 
   const { id } = await params;
+  await expireOverdueQrOrders(db, { orderId: id });
   const order = await db.order.findUnique({
     where: { id },
     select: {
@@ -21,7 +23,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       paymentStatus: true,
       status: true,
       total: true,
+      createdAt: true,
       paidAt: true,
+      paymentExpiresAt: true,
       paymentProvider: true
     }
   });
@@ -44,6 +48,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     }
   });
 
+  const expiresAt = order.payment === "qr"
+    ? getQrPaymentExpiryDate(order.createdAt, order.paymentExpiresAt).toISOString()
+    : null;
+  const expired = order.payment === "qr" && order.status === "cancelled" && order.paymentStatus === "failed";
+
   return NextResponse.json({
     id: order.id,
     payment: order.payment,
@@ -51,6 +60,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     status: order.status,
     total: order.total,
     paidAt: order.paidAt?.toISOString() ?? null,
+    paymentExpiresAt: expiresAt,
+    expired,
     paymentProvider: order.paymentProvider,
     latestTransaction: latestTransaction ? {
       ...latestTransaction,
@@ -68,8 +79,12 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
   if (!db) return NextResponse.json({ error: "Database unavailable" }, { status: 503 });
 
   const { id } = await params;
+  await expireOverdueQrOrders(db, { orderId: id });
   const order = await db.order.findUnique({ where: { id } });
   if (!order) return NextResponse.json({ error: "Không tìm thấy đơn hàng." }, { status: 404 });
+  if (order.status === "cancelled" || order.paymentStatus === "failed") {
+    return NextResponse.json({ error: "Đơn hàng QR đã hết hạn thanh toán và tự động hủy." }, { status: 409 });
+  }
 
   if (!canSimulatePayment(currentUser, order, process.env.NODE_ENV)) {
     return NextResponse.json({ error: "Chỉ admin mới được giả lập thanh toán QR tại môi trường development." }, { status: 403 });

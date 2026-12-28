@@ -25,6 +25,8 @@ export function VietQrPaymentModal({
   const [checking, setChecking] = useState(false);
   const [simulating, setSimulating] = useState(false);
   const [isPaid, setIsPaid] = useState(false);
+  const [isExpired, setIsExpired] = useState(false);
+  const [remainingSec, setRemainingSec] = useState<number | null>(null);
   const [gatewayName, setGatewayName] = useState<string>("PayOS / SePay");
 
   const bankId = process.env.NEXT_PUBLIC_BANK_ID ?? "VCB";
@@ -34,6 +36,7 @@ export function VietQrPaymentModal({
   useEffect(() => {
     if (!isOpen || !order) return;
     setIsPaid(order.paymentStatus === "paid");
+    setIsExpired(order.status === "cancelled" || order.paymentStatus === "failed");
 
     fetch("/api/payments/config")
       .then((r) => (r.ok ? r.json() : null))
@@ -45,16 +48,33 @@ export function VietQrPaymentModal({
       .catch(() => {});
   }, [isOpen, order]);
 
+  useEffect(() => {
+    if (!isOpen || !order || isPaid || isExpired) return;
+    const expiryMs = order.paymentExpiresAt
+      ? new Date(order.paymentExpiresAt).getTime()
+      : new Date(order.createdAt).getTime() + 15 * 60 * 1000;
+    const tick = () => {
+      const left = Math.max(0, Math.floor((expiryMs - Date.now()) / 1000));
+      setRemainingSec(left);
+      if (left <= 0) {
+        void verifyPayment(false);
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [isOpen, order, isPaid, isExpired]);
+
   // Polling loop
   useEffect(() => {
-    if (!isOpen || !order || isPaid) return;
+    if (!isOpen || !order || isPaid || isExpired) return;
 
     const interval = setInterval(() => {
       void verifyPayment(false);
     }, 3000);
 
     return () => clearInterval(interval);
-  }, [isOpen, order, isPaid]);
+  }, [isOpen, order, isPaid, isExpired]);
 
   if (!isOpen || !order) return null;
 
@@ -72,11 +92,14 @@ export function VietQrPaymentModal({
     try {
       const res = await fetch(`/api/orders/${encodeURIComponent(order.id)}/payment`, { cache: "no-store" });
       if (res.ok) {
-        const data = (await res.json()) as { paymentStatus: string };
+        const data = (await res.json()) as { paymentStatus: string; status?: string; expired?: boolean };
         if (data.paymentStatus === "paid") {
           setIsPaid(true);
           await refreshAccount(false);
           onPaymentSuccess?.(order.id);
+        } else if (data.expired || data.status === "cancelled" || data.paymentStatus === "failed") {
+          setIsExpired(true);
+          await refreshAccount(false);
         }
       }
     } catch (err) {
@@ -135,11 +158,28 @@ export function VietQrPaymentModal({
               </button>
             </div>
           </div>
+        ) : isExpired ? (
+          <div className="paymentSuccessBox">
+            <h3>Đơn hàng đã hết hạn thanh toán QR</h3>
+            <p>
+              Đơn hàng #{order.id} đã quá thời gian chờ thanh toán và được hệ thống tự động hủy để hoàn lại tồn kho. Vui lòng đặt đơn mới nếu bạn vẫn muốn mua sản phẩm.
+            </p>
+            <div className="paymentSuccessActions">
+              <button type="button" className="btn" onClick={onClose}>
+                Đóng cửa sổ
+              </button>
+            </div>
+          </div>
         ) : (
           <div className="paymentModalBody">
             <div className="paymentPulseBadge">
               <span className="paymentPulseDot" />
-              <span>Đang lắng nghe giao dịch chuyển khoản VietQR qua {gatewayName}...</span>
+              <span>
+                Đang lắng nghe giao dịch VietQR qua {gatewayName}
+                {remainingSec !== null
+                  ? ` · Còn ${String(Math.floor(remainingSec / 60)).padStart(2, "0")}:${String(remainingSec % 60).padStart(2, "0")} trước khi tự hủy & hoàn tồn`
+                  : "..."}
+              </span>
             </div>
 
             <p className="paymentGuideText">

@@ -83,7 +83,7 @@ export default function AdminOrderDetailPage() {
     );
   }
 
-  async function saveOperations(collectCod = false) {
+  async function saveOperations(collectCod = false, confirmReturnRestock = false) {
     if (!order || saving) return;
     setSaving(true);
     setFeedback(null);
@@ -91,17 +91,30 @@ export default function AdminOrderDetailPage() {
       const response = await fetch(`/api/orders/${encodeURIComponent(order.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: collectCod ? order.status : draftStatus,
-          shippingCarrier: draftCarrier,
-          trackingCode: draftTracking,
-          ...(collectCod ? { paymentStatus: "paid" } : {})
-        })
+        body: JSON.stringify(
+          confirmReturnRestock
+            ? { confirmReturnRestock: true }
+            : {
+                status: collectCod ? order.status : draftStatus,
+                shippingCarrier: draftCarrier,
+                trackingCode: draftTracking,
+                ...(collectCod ? { paymentStatus: "paid" } : {})
+              }
+        )
       });
-      const result = await response.json().catch(() => ({})) as { error?: string };
+      const result = await response.json().catch(() => ({})) as { error?: string; awaitingReturn?: boolean; restocked?: boolean };
       if (!response.ok) throw new Error(result.error || "Không thể lưu đơn hàng.");
       await load();
-      setFeedback({ error: false, text: collectCod ? "Đã ghi nhận tiền mặt COD." : "Đã lưu thông tin vận hành đơn hàng." });
+      setFeedback({
+        error: false,
+        text: confirmReturnRestock
+          ? "Đã xác nhận nhận lại hàng hoàn và cộng lại tồn kho thành công."
+          : collectCod
+            ? "Đã ghi nhận tiền mặt COD."
+            : result.awaitingReturn
+              ? "Đã hủy đơn đang giao. Tồn kho chưa được cộng lại cho tới khi kho xác nhận đã nhận lại hàng hoàn."
+              : "Đã lưu thông tin vận hành đơn hàng."
+      });
     } catch (error) {
       setFeedback({ error: true, text: error instanceof Error ? error.message : "Lỗi cập nhật đơn hàng." });
     } finally {
@@ -225,8 +238,30 @@ export default function AdminOrderDetailPage() {
       <div className="antCard">
         <div className="antCardBody">
           {order.status === "cancelled" ? (
-            <div className="orderCancelledBanner">
-              <CloseCircleOutlined /> Đơn hàng đã bị hủy — không thể tiếp tục xử lý.
+            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+              <div className="orderCancelledBanner">
+                <CloseCircleOutlined />{" "}
+                {order.stockRestocked
+                  ? order.returnReceivedAt
+                    ? `Đơn hàng đã bị hủy — đã xác nhận nhận lại hàng hoàn và hoàn tồn kho lúc ${dateTimeFmt.format(new Date(order.returnReceivedAt))}.`
+                    : "Đơn hàng đã bị hủy và tồn kho đã được hoàn lại."
+                  : "Đơn hàng đã bị hủy khi đang vận chuyển — CHƯA hoàn tồn kho do hàng chưa về kho."}
+              </div>
+              {!order.stockRestocked ? (
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: "12px 16px", background: "#fffbe6", border: "1px solid #ffe58f", borderRadius: 8 }}>
+                  <span style={{ fontSize: 13, color: "#8c6d1f" }}>
+                    Chỉ bấm xác nhận sau khi đơn vị vận chuyển đã hoàn trả kiện hàng về kho LSOUL để tránh lệch tồn kho.
+                  </span>
+                  <button
+                    type="button"
+                    className="antBtn antBtnPrimary"
+                    disabled={saving}
+                    onClick={() => void saveOperations(false, true)}
+                  >
+                    <CheckCircleOutlined /> {saving ? "Đang hoàn tồn..." : "Xác nhận đã nhận hàng hoàn & hoàn tồn kho"}
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : (
             <ol className="orderStepper">
@@ -285,10 +320,12 @@ export default function AdminOrderDetailPage() {
             </label>
           </div>
 
-          <div className={`antInlineAlert ${needsShippingInfo ? "warning" : "info"}`}>
+          <div className={`antInlineAlert ${needsShippingInfo || (order.status === "shipping" && draftStatus === "cancelled") ? "warning" : "info"}`}>
             {needsShippingInfo
               ? "Cần nhập hãng vận chuyển và mã vận đơn trước khi chuyển sang “Đang giao hàng”."
-              : "Chỉ chuyển sang Đang giao khi đã có hãng vận chuyển và mã vận đơn. Thanh toán QR được xác nhận tự động qua giao dịch, không xác nhận thủ công."}
+              : order.status === "shipping" && draftStatus === "cancelled"
+                ? "Lưu ý: Đơn đang vận chuyển khi hủy sẽ KHÔNG tự cộng tồn kho ngay. Tồn kho chỉ được hoàn lại sau khi kho xác nhận đã nhận lại hàng hoàn."
+                : "Chỉ chuyển sang Đang giao khi đã có hãng vận chuyển và mã vận đơn. Thanh toán QR được xác nhận tự động qua giao dịch, không xác nhận thủ công."}
           </div>
 
           {feedback && (

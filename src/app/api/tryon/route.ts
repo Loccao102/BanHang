@@ -222,11 +222,27 @@ export async function POST(request: Request) {
   const db = getDb();
   let session: { id: string } | null = null;
   try {
+    const user = await getCurrentUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Vui lòng đăng nhập để sử dụng tính năng thử đồ AI." },
+        { status: 401 }
+      );
+    }
+
     const body = await request.json() as {
       modelImage?: string;
       productIds?: string[];
       engine?: "auto" | "gemini" | "fashn" | "idm";
+      consentAccepted?: boolean;
     };
+
+    if (body.consentAccepted !== true) {
+      return NextResponse.json(
+        { error: "Vui lòng xác nhận đồng ý gửi ảnh cá nhân đến dịch vụ AI trước khi thử đồ." },
+        { status: 400 }
+      );
+    }
 
     const modelImage = String(body.modelImage ?? "");
     const productIds = Array.isArray(body.productIds)
@@ -251,7 +267,6 @@ export async function POST(request: Request) {
     }
 
     const requestOrigin = new URL(request.url).origin;
-    const user = await getCurrentUser();
     const selected = await getProducts(productIds);
 
     if (selected.length !== productIds.length) {
@@ -275,10 +290,23 @@ export async function POST(request: Request) {
     const categorySequence = ordered.map(categoryFor);
     const personImageHash = createHash("sha256").update(modelImage).digest("hex");
 
+    // Lazily scrub Try-On images older than the retention window (default 30 days).
+    if (db) {
+      const retentionDays = Math.max(1, Number(process.env.TRYON_RETENTION_DAYS ?? "30") || 30);
+      const retentionCutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+      await db.tryOnSession.updateMany({
+        where: {
+          createdAt: { lt: retentionCutoff },
+          OR: [{ resultUrl: { not: null } }, { personImageHash: { not: null } }]
+        },
+        data: { resultUrl: null, personImageHash: null }
+      }).catch(() => undefined);
+    }
+
     session = db
       ? await db.tryOnSession.create({
           data: {
-            userId: user?.id ?? null,
+            userId: user.id,
             personImageHash,
             productIds: ordered.map((product) => product.id),
             categorySequence,
@@ -298,6 +326,7 @@ export async function POST(request: Request) {
           metadata: {
             sessionId: session?.id,
             category: categoryFor(product),
+            consentAccepted: true,
             providerPreference: process.env.FASHN_API_KEY
               ? "fashn-api-then-hf"
               : "huggingface-zero-gpu"

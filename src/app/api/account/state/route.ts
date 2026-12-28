@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import { serializeOrder } from "@/lib/server/order-serializer";
+import { expireOverdueQrOrders } from "@/lib/server/order-expiration";
 import { fromProductRow } from "@/lib/server/product-db";
 
 export const runtime = "nodejs";
@@ -10,6 +11,8 @@ export async function GET() {
   const db = getDb();
   const user = await getCurrentUser();
   if (!db || !user) return NextResponse.json({ authenticated: false }, { status: 401 });
+
+  await expireOverdueQrOrders(db, { userId: user.id });
 
   const [wishlistRows, cartRows, orderRows, addresses] = await Promise.all([
     db.wishlistItem.findMany({ where: { userId: user.id } }),

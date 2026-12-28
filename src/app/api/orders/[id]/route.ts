@@ -4,6 +4,7 @@ import type { OrderStatus, PaymentStatus } from "@/lib/cart";
 import { requireAdmin } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 import { canRecordCodCollection } from "@/lib/server/payment-access";
+import { expireOverdueQrOrders } from "@/lib/server/order-expiration";
 import { canTransitionOrderStatus, isOrderStatus } from "@/lib/order-workflow";
 
 export const runtime = "nodejs";
@@ -13,6 +14,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     await requireAdmin();
     const db = getDb()!;
     const { id } = await params;
+    await expireOverdueQrOrders(db, { orderId: id });
     const order = await db.order.findUnique({
       where: { id },
       include: {
@@ -28,6 +30,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         ...order,
         createdAt: order.createdAt.toISOString(),
         paidAt: order.paidAt?.toISOString() ?? null,
+        paymentExpiresAt: order.paymentExpiresAt?.toISOString() ?? null,
+        stockRestocked: order.stockRestocked,
+        returnReceivedAt: order.returnReceivedAt?.toISOString() ?? null,
         paymentTransactions: order.paymentTransactions.map((item) => ({
           ...item,
           receivedAt: item.receivedAt.toISOString()
@@ -50,6 +55,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     paymentStatus?: PaymentStatus;
     shippingCarrier?: string;
     trackingCode?: string;
+    confirmReturnRestock?: boolean;
   };
   try { body = await request.json(); }
   catch { return NextResponse.json({ error: "Dữ liệu không hợp lệ." }, { status: 400 }); }
@@ -61,6 +67,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Trạng thái thanh toán không hợp lệ." }, { status: 400 });
   }
   const { id } = await params;
+  await expireOverdueQrOrders(db, { orderId: id });
+
   try {
     const result = await db.$transaction(async (tx) => {
       const current = await tx.order.findUnique({
@@ -68,6 +76,44 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         include: { items: true }
       });
       if (!current) throw new Error("ORDER_NOT_FOUND");
+
+      // Explicit warehouse return confirmation for an order cancelled while shipping.
+      if (body.confirmReturnRestock) {
+        if (current.status !== "cancelled") throw new Error("ORDER_NOT_CANCELLED");
+        if (current.stockRestocked) throw new Error("ALREADY_RESTOCKED");
+
+        const returnTime = new Date();
+        const returnNote = "[Kho] Đã xác nhận nhận lại hàng hoàn từ đơn hủy khi đang giao và cộng lại tồn kho.";
+        const claimedReturn = await tx.order.updateMany({
+          where: { id, status: "cancelled", stockRestocked: false },
+          data: {
+            stockRestocked: true,
+            returnReceivedAt: returnTime,
+            note: current.note ? `${current.note}\n${returnNote}` : returnNote
+          }
+        });
+        if (claimedReturn.count !== 1) throw new Error("ALREADY_RESTOCKED");
+
+        for (const item of current.items) {
+          if (item.variantId) {
+            await tx.productVariant.updateMany({
+              where: { id: item.variantId },
+              data: { stock: { increment: item.quantity } }
+            });
+          }
+          await tx.product.updateMany({
+            where: { id: item.productId },
+            data: { stock: { increment: item.quantity } }
+          });
+        }
+        return {
+          restocked: true,
+          awaitingReturn: false,
+          returnReceivedAt: returnTime.toISOString(),
+          status: current.status,
+          paymentStatus: current.paymentStatus
+        };
+      }
 
       const nextStatus = body.status ?? current.status;
       if (!canTransitionOrderStatus(current.status, nextStatus)) throw new Error("INVALID_STATUS_TRANSITION");
@@ -87,6 +133,19 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         throw new Error("UNPAID_QR_ORDER");
       }
 
+      const isCancelling = nextStatus === "cancelled" && current.status !== "cancelled";
+      const cancelledWhileShipping = isCancelling && current.status === "shipping";
+      // Only restock immediately if goods have not left the warehouse yet.
+      // Orders cancelled while "shipping" wait for explicit warehouse return receipt.
+      const shouldRestockImmediately = isCancelling && !cancelledWhileShipping && !current.stockRestocked;
+
+      const cancelNote = cancelledWhileShipping
+        ? "[Vận hành] Hủy đơn khi đang giao — chưa cộng lại tồn kho cho đến khi kho xác nhận đã nhận hàng hoàn."
+        : null;
+      const nextNote = cancelNote
+        ? (current.note ? `${current.note}\n${cancelNote}` : cancelNote)
+        : current.note;
+
       // Compare-and-swap prevents concurrent admin requests overwriting each
       // other or restocking a cancelled order multiple times.
       const claimed = await tx.order.updateMany({
@@ -96,6 +155,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           paymentStatus: nextPayment,
           shippingCarrier: carrier || null,
           trackingCode: tracking || null,
+          note: nextNote,
+          ...(shouldRestockImmediately ? { stockRestocked: true } : {}),
           ...(nextPayment === "paid" && current.payment === "cod" && current.paymentStatus !== "paid"
             ? { paidAt: new Date(), paymentProvider: "cod_collected" }
             : {})
@@ -103,8 +164,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       });
       if (claimed.count !== 1) throw new Error("STALE_ORDER");
 
-      const restocked = nextStatus === "cancelled" && current.status !== "cancelled";
-      if (restocked) {
+      if (shouldRestockImmediately) {
         for (const item of current.items) {
           if (item.variantId) {
             await tx.productVariant.updateMany({
@@ -117,14 +177,27 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
             data: { stock: { increment: item.quantity } }
           });
         }
+        if (current.couponCode) {
+          await tx.coupon.updateMany({
+            where: { code: current.couponCode, usedCount: { gt: 0 } },
+            data: { usedCount: { decrement: 1 } }
+          });
+        }
       }
-      return { restocked, status: nextStatus, paymentStatus: nextPayment };
+      return {
+        restocked: shouldRestockImmediately,
+        awaitingReturn: cancelledWhileShipping,
+        status: nextStatus,
+        paymentStatus: nextPayment
+      };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
     return NextResponse.json({ saved: true, ...result });
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     const messages: Record<string, [string, number]> = {
       ORDER_NOT_FOUND: ["Không tìm thấy đơn hàng.", 404],
+      ORDER_NOT_CANCELLED: ["Chỉ có thể xác nhận nhận hàng hoàn cho đơn đã hủy.", 409],
+      ALREADY_RESTOCKED: ["Đơn hàng này đã được hoàn tồn kho trước đó.", 409],
       INVALID_STATUS_TRANSITION: ["Không thể chuyển trạng thái ngược hoặc bỏ qua bước xử lý đơn.", 409],
       INVALID_PAYMENT_TRANSITION: ["Không được tự sửa trạng thái chuyển khoản; COD chỉ ghi nhận khi đơn hoàn tất.", 409],
       INVALID_SHIPPING_INFO: ["Thông tin đơn vị vận chuyển hoặc mã vận đơn quá dài.", 400],

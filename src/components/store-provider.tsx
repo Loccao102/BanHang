@@ -431,8 +431,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!response.ok || !data.order) throw new Error(data.error ?? "Không thể tạo đơn hàng.");
 
     setOrders((current) => [data.order!, ...current.filter((order) => order.id !== data.order!.id)]);
-    // Direct purchases must leave the user's cart and its voucher untouched.
-    if (draft.checkoutMode !== "buy_now") {
+    // Direct purchases (Buy Now and Conversational Checkout) must leave the user's cart and its voucher untouched.
+    if (draft.checkoutMode !== "buy_now" && draft.checkoutMode !== "chat_direct") {
       setCart([]);
       setCoupon(null);
     }

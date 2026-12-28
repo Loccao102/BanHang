@@ -194,6 +194,12 @@ export function ChatWidget() {
 
   async function startInChatTryOn(productsToTry: Product[]) {
     if (!productsToTry.length) return;
+    if (!user) {
+      setError("Vui lòng đăng nhập để sử dụng tính năng ướm thử đồ bằng AI.");
+      setOpen(false);
+      router.push("/login?next=/try-on");
+      return;
+    }
     let modelImage = attachedImage;
     if (!modelImage && typeof window !== "undefined") {
       modelImage = window.localStorage.getItem("lsoul_saved_tryon_model");
@@ -202,6 +208,22 @@ export function ChatWidget() {
       setError("Để ướm thử đồ, bạn hãy bấm vào biểu tượng 📷 bên dưới để chọn ảnh toàn thân nhé!");
       fileInputRef.current?.click();
       return;
+    }
+
+    const consentKey = "lsoul_tryon_ai_consent_v1";
+    const alreadyConsented = typeof window !== "undefined" && window.sessionStorage.getItem(consentKey) === "accepted";
+    if (!alreadyConsented && typeof window !== "undefined") {
+      const agreed = window.confirm(
+        "Thông báo quyền riêng tư ảnh cá nhân:\n\n" +
+        "- Ảnh của bạn sẽ được gửi qua kết nối mã hóa đến dịch vụ AI bên thứ ba (IDM-VTON / FASHN / Google Gemini) chỉ để tạo ảnh thử đồ ảo.\n" +
+        "- Ảnh gốc không lưu vĩnh viễn trên máy chủ; ảnh kết quả tự động xóa sau 30 ngày hoặc bạn có thể xóa ngay bất cứ lúc nào tại trang Thử đồ (/try-on).\n\n" +
+        "Bạn có đồng ý gửi ảnh để thử đồ AI không?"
+      );
+      if (!agreed) {
+        setError("Bạn đã từ chối gửi ảnh sang dịch vụ AI. Hệ thống không gửi ảnh của bạn.");
+        return;
+      }
+      window.sessionStorage.setItem(consentKey, "accepted");
     }
 
     const tryOnKey = productsToTry.map((p) => p.id).join(",");
@@ -214,7 +236,8 @@ export function ChatWidget() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           modelImage,
-          productIds: productsToTry.map((p) => p.id)
+          productIds: productsToTry.map((p) => p.id),
+          consentAccepted: true
         })
       });
       const data = await res.json() as {
@@ -313,7 +336,7 @@ export function ChatWidget() {
       discount: 0,
       total,
       payment: checkoutPaymentMethod,
-      checkoutMode: "cart",
+      checkoutMode: "chat_direct",
       status: "processing",
       paymentStatus: checkoutPaymentMethod === "qr" ? "pending" : "cod_pending",
       customer: {

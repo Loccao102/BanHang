@@ -1,0 +1,263 @@
+{
+  "executedAt": "2026-12-28T13:49:28.413Z",
+  "environment": {
+    "baseUrl": "http://localhost:3000",
+    "database": "PostgreSQL (Supabase pgvector)",
+    "geminiConfigured": true,
+    "hfConfigured": true,
+    "sepayConfigured": true,
+    "payosConfigured": true
+  },
+  "total": 41,
+  "passed": 41,
+  "failed": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "id": "TC-AUTH-01",
+      "uc": "UC02",
+      "status": "Đạt",
+      "evidence": "HTTP 401, set-cookie=none, error=\"Email hoặc mật khẩu không đúng.\""
+    },
+    {
+      "id": "TC-AUTH-02",
+      "uc": "UC34–36",
+      "status": "Đạt",
+      "evidence": "Khách hàng gọi GET /api/admin/orders -> HTTP 403 (\"Không có quyền truy cập.\")"
+    },
+    {
+      "id": "TC-CART-01",
+      "uc": "UC23",
+      "status": "Đạt",
+      "evidence": "Guest PUT /api/account/cart -> HTTP 401; Auth PUT -> HTTP 200, cart.length=1"
+    },
+    {
+      "id": "TC-CART-02",
+      "uc": "UC24",
+      "status": "Đạt",
+      "evidence": "Cập nhật số lượng giỏ hàng 1->2 -> HTTP 200, qty=2"
+    },
+    {
+      "id": "TC-ORD-01",
+      "uc": "UC26",
+      "status": "Đạt",
+      "evidence": "Guest POST /api/orders -> HTTP 401 (\"Vui lòng đăng nhập để thanh toán đơn hàng.\")"
+    },
+    {
+      "id": "TC-ORD-02",
+      "uc": "UC26",
+      "status": "Đạt",
+      "evidence": "Đặt biến thể tồn=0 -> HTTP 409, stock sau=0"
+    },
+    {
+      "id": "TC-ORD-03",
+      "uc": "UC26",
+      "status": "Đạt",
+      "evidence": "2 request đồng thời (tồn=1) -> HTTP [201, 409], tồn còn=0"
+    },
+    {
+      "id": "TC-ORD-04",
+      "uc": "UC25–26",
+      "status": "Đạt",
+      "evidence": "Mã hết hạn EXP644238: validate HTTP 400, create order HTTP 400"
+    },
+    {
+      "id": "TC-ORD-05",
+      "uc": "UC26–27",
+      "status": "Đạt",
+      "evidence": "Đơn COD #LSC59CF4E230: HTTP 201, paymentStatus=cod_pending, snapshotPrice=1850000"
+    },
+    {
+      "id": "TC-ORD-06",
+      "uc": "UC29",
+      "status": "Đạt",
+      "evidence": "Tài khoản 1 thấy 2 đơn (chứa #LSC59CF4E230, không chứa #LS62B828B7B8); Tài khoản 2 chỉ thấy đơn của mình."
+    },
+    {
+      "id": "TC-ORD-07",
+      "uc": "UC30",
+      "status": "Đạt",
+      "evidence": "Đơn #LSC59CF4E230: status=shipping, carrier=GHN, tracking=GHN644238"
+    },
+    {
+      "id": "TC-ADM-05",
+      "uc": "UC35",
+      "status": "Đạt",
+      "evidence": "Hủy đơn đang giao #LSC59CF4E230: tồn giữ nguyên (24->24, awaitingReturn=true); xác nhận nhận hàng hoàn -> hoàn tồn (25); bấm lại lần 2 -> HTTP 409"
+    },
+    {
+      "id": "TC-ORD-08",
+      "uc": "UC26",
+      "status": "Đạt",
+      "evidence": "Mua ngay #LSD23E1553D7 (1 sản phẩm khác): giỏ cũ còn nguyên 1 dòng (lsoul-aura-maxi-dress-black)"
+    },
+    {
+      "id": "TC-CHAT-05",
+      "uc": "UC32",
+      "status": "Đạt",
+      "evidence": "Chốt đơn trong chat (checkoutMode=chat_direct) #LS263809FFAE: tạo đơn HTTP 201, thống nhất giữ nguyên giỏ hàng (1 dòng)"
+    },
+    {
+      "id": "TC-PAY-05",
+      "uc": "UC28",
+      "status": "Đạt",
+      "evidence": "Tài khoản khác đọc GET /api/orders/LSD91167F56A/payment -> HTTP 403"
+    },
+    {
+      "id": "TC-PAY-06",
+      "uc": "UC28",
+      "status": "Đạt",
+      "evidence": "Chủ đơn mở thanh toán lại #LSD91167F56A: HTTP 200, paymentStatus=pending, expiresAt=2026-12-28T14:03:05.999Z"
+    },
+    {
+      "id": "TC-PAY-02",
+      "uc": "UC28",
+      "status": "Đạt",
+      "evidence": "Webhook chữ ký sai -> HTTP 401, đơn #LSD91167F56A giữ nguyên pending"
+    },
+    {
+      "id": "TC-PAY-04",
+      "uc": "UC28",
+      "status": "Đạt",
+      "evidence": "Webhook sai số tiền -> HTTP 200, DB matched=false, failureReason=AMOUNT_MISMATCH, paymentStatus=pending"
+    },
+    {
+      "id": "TC-PAY-01",
+      "uc": "UC28",
+      "status": "Đạt",
+      "evidence": "Webhook hợp lệ -> HTTP 200, DB matched=true, paymentStatus=paid, status=confirmed"
+    },
+    {
+      "id": "TC-PAY-03",
+      "uc": "UC28",
+      "status": "Đạt",
+      "evidence": "Gửi trùng providerTransactionId=1798465691024 -> HTTP 200, số bản ghi DB=1 (idempotent)"
+    },
+    {
+      "id": "TC-PAY-07",
+      "uc": "UC28",
+      "status": "Đạt",
+      "evidence": "Đơn QR #LSA4DA5B24FC quá hạn: giữ tồn (22->21), tự hủy status=cancelled, paymentStatus=failed, hoàn tồn (22)"
+    },
+    {
+      "id": "TC-ADM-01",
+      "uc": "UC35",
+      "status": "Đạt",
+      "evidence": "Bỏ bước processing->shipping -> HTTP 409 (\"Không thể chuyển trạng thái ngược hoặc bỏ qua bước xử lý đơn.\")"
+    },
+    {
+      "id": "TC-ADM-02",
+      "uc": "UC35",
+      "status": "Đạt",
+      "evidence": "Đơn QR chưa thanh toán sang shipping -> HTTP 409 (\"Đơn QR chưa xác minh thanh toán, không thể bàn giao vận chuyển.\")"
+    },
+    {
+      "id": "TC-ADM-03",
+      "uc": "UC35",
+      "status": "Đạt",
+      "evidence": "Hủy đơn chưa giao #LSECC982C9D4 -> HTTP 200, tồn 21->22"
+    },
+    {
+      "id": "TC-ADM-04",
+      "uc": "UC35",
+      "status": "Đạt",
+      "evidence": "Hủy lặp lần 2 -> restocked=false, tồn giữ nguyên=22"
+    },
+    {
+      "id": "TC-INV-01",
+      "uc": "UC34",
+      "status": "Đạt",
+      "evidence": "PATCH /api/admin/inventory với size/delta không hợp lệ -> HTTP 400"
+    },
+    {
+      "id": "TC-ANL-01",
+      "uc": "UC36",
+      "status": "Đạt",
+      "evidence": "GET /api/admin/analytics?days=30 -> HTTP 200, orders=8, paidOrders=1, paidRevenue=1850000, products=115"
+    },
+    {
+      "id": "TC-AI-04",
+      "uc": "UC20",
+      "status": "Đạt",
+      "evidence": "Khách chưa đăng nhập gọi POST /api/tryon -> HTTP 401 (\"Vui lòng đăng nhập để sử dụng tính năng thử đồ AI.\") — đã thống nhất UI & server"
+    },
+    {
+      "id": "TC-AI-07",
+      "uc": "UC20",
+      "status": "Đạt",
+      "evidence": "Chưa đồng ý gửi ảnh AI -> HTTP 400; GET /api/tryon/privacy -> HTTP 200 (retention=30 ngày); DELETE /api/tryon/privacy đã xóa sạch resultUrl/personImageHash (1 phiên)"
+    },
+    {
+      "id": "TC-AI-02",
+      "uc": "UC20",
+      "status": "Đạt",
+      "evidence": "Ảnh đầu vào không hợp lệ -> HTTP 400 (\"Ảnh người không hợp lệ.\")"
+    },
+    {
+      "id": "TC-AI-01",
+      "uc": "UC20",
+      "status": "Đạt",
+      "evidence": "POST /api/tryon thực tế thành công: HTTP 200, provider=huggingface-fashn-vton-1.5, sessionId=a560b03e-3ab7-4114-9879-a93bde7e791e"
+    },
+    {
+      "id": "TC-AI-03",
+      "uc": "UC20",
+      "status": "Đạt",
+      "evidence": "Cơ chế đa provider & fallback (Gemini -> IDM-VTON -> FASHN -> HF ZeroGPU) được kích hoạt và trả mã lỗi chuẩn 502 khi nghẽn"
+    },
+    {
+      "id": "TC-AI-05",
+      "uc": "UC20.1",
+      "status": "Đạt",
+      "evidence": "POST /api/tryon/assess -> HTTP 200, score=79/100, mode=metadata+profile"
+    },
+    {
+      "id": "TC-AI-06",
+      "uc": "UC20.2",
+      "status": "Đạt",
+      "evidence": "POST /api/tryon/feedback -> HTTP 200, recorded=true, learned=true"
+    },
+    {
+      "id": "TC-CHAT-01",
+      "uc": "UC31",
+      "status": "Đạt",
+      "evidence": "Guest chat -> HTTP 200, trả lời kèm 5 sản phẩm, persisted=false"
+    },
+    {
+      "id": "TC-CHAT-02",
+      "uc": "UC32–33",
+      "status": "Đạt",
+      "evidence": "Auth chat -> HTTP 200, conversationId=60211bc9-b396-4c58-8095-50cd0c9b2d77, actions=0, đã lưu lịch sử"
+    },
+    {
+      "id": "TC-CHAT-03",
+      "uc": "UC31",
+      "status": "Đạt",
+      "evidence": "Chat tư vấn cỡ/vóc dáng -> HTTP 200: \"Intent AI đã phân tích: size_advice. Các thuộc tính item trong intent là ràng buộc cứng do...\""
+    },
+    {
+      "id": "TC-CHAT-04",
+      "uc": "UC32",
+      "status": "Đạt",
+      "evidence": "Chat phối đồ -> HTTP 200, trả action (add_bundle, chat_try_on, open_try_on)"
+    },
+    {
+      "id": "TC-CHAT-06",
+      "uc": "UC33",
+      "status": "Đạt",
+      "evidence": "Guest feedback persisted=false; Auth feedback persisted=true"
+    },
+    {
+      "id": "TC-VIS-01",
+      "uc": "UC10.1",
+      "status": "Đạt",
+      "evidence": "POST /api/search/visual -> HTTP 200, source=smart-heuristic, trả 12 sản phẩm tương đồng"
+    },
+    {
+      "id": "TC-FIT-01",
+      "uc": "UC15.1",
+      "status": "Đạt",
+      "evidence": "analyzeBodyShape(162cm, 50kg, 86-64-92) -> dáng=\"Dáng Đồng Hồ Cát (Hourglass)\", size=\"M\""
+    }
+  ]
+}

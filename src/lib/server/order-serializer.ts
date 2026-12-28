@@ -16,6 +16,10 @@ type OrderWithItems = {
   trackingCode: string | null;
   paidAt?: Date | null;
   paymentProvider?: string | null;
+  paymentExpiresAt?: Date | null;
+  stockRestocked?: boolean;
+  returnReceivedAt?: Date | null;
+  note?: string | null;
   customerName: string;
   phone: string;
   address: string;
@@ -71,6 +75,10 @@ export function serializeOrder(order: OrderWithItems, productMap: Map<string, Pr
     trackingCode: order.trackingCode ?? undefined,
     paidAt: order.paidAt?.toISOString(),
     paymentProvider: order.paymentProvider ?? undefined,
+    paymentExpiresAt: order.paymentExpiresAt?.toISOString(),
+    stockRestocked: order.stockRestocked,
+    returnReceivedAt: order.returnReceivedAt?.toISOString(),
+    note: order.note ?? undefined,
     customer: {
       name: order.customerName,
       phone: order.phone,
